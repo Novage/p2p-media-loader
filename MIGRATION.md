@@ -263,6 +263,17 @@ its own, `httpFirstByteTimeoutMs`, 10 s by default. A deployment that raised
 `httpNotReceivingBytesTimeoutMs` in v4 to let slow first answers through can
 set it back, and set `httpFirstByteTimeoutMs` instead.
 
+### HTTP prefetch window
+
+`httpDownloadTimeWindow` is 30 s by default; v4 used 3000 s, which on VOD
+fetched up to fifty minutes ahead from the origin as soon as playback started.
+The window counts from the player's last request, so it adds to the player's
+own buffer. A deployment that wants the old deep prefetch — a synchronised
+premiere where every viewer will watch to the end, say, or near-instant seeks
+on VOD — sets `httpDownloadTimeWindow: 3000` itself. `p2pDownloadTimeWindow`
+is unchanged at 6000 s; an app on mobile data, or one that plays long films,
+may lower it to bound the data and memory a viewer spends on P2P.
+
 ### `highDemandTimeWindow` is now `urgentBufferThreshold`
 
 `StreamConfig.highDemandTimeWindow` is renamed `urgentBufferThreshold`, and its

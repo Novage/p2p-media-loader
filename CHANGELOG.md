@@ -145,6 +145,18 @@ throughout.
 
 ### Changed
 
+- **`httpDownloadTimeWindow` is 30 s by default, not 3000 s.** The HTTP
+  window is the lead an elected owner gets on the other peers, and a few
+  segments are enough. At 3000 s, the swarm took a whole VOD from the origin
+  within a minute: two peers on a 10.5-minute VOD fetched 104–119 segments over
+  HTTP where the players alone fetched 30–64, so a viewer who left early cost
+  the origin more than playback without P2P. At 30 s, HLS.js took 45 segments
+  against 64 without P2P, dash.js 60 against 63 and Shaka 30 against 30, with
+  the same P2P share as at 60 s; live does not change, since the placement
+  keeps the player's request next to the edge. A seek on VOD now loads its
+  first segment over HTTP, as without P2P, where a deep window had often
+  fetched it already. `p2pDownloadTimeWindow` stays 6000 s: a P2P download
+  never costs the origin.
 - **An HLS stream's `codecs` property is the `CODECS` list as the manifest
   writes it.** A variant's `codecs` is its whole list, video and audio
   together, in place of its video codecs alone; an alternate audio rendition,

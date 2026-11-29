@@ -62,7 +62,7 @@ export const DEFAULT_STREAM_CONFIG: StreamConfig = {
   simultaneousP2PDownloads: 3,
   urgentBufferThreshold: undefined,
   httpDownloadInitialTimeoutMs: 0,
-  httpDownloadTimeWindow: 3000,
+  httpDownloadTimeWindow: 30,
   p2pDownloadTimeWindow: 6000,
   webRtcMaxMessageSize: 64 * 1024 - 1,
   p2pNotReceivingBytesTimeoutMs: 2000,

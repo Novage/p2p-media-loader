@@ -265,6 +265,12 @@ stall when a tab closes, and a backup fetches what the closed owner did not
 deliver; the tabs together fetch each segment over HTTP about once
 ([prefetch.md](prefetch.md)). No leak.
 
+Also, on one VOD and one live stream, compare the origin traffic with the
+same tabs playing the same time without P2P: count the segment requests to
+the origin in each tab (resource timing), with every tab starting at the
+beginning and watching one minute. Pass: the tabs with P2P together make no
+more origin requests than without P2P.
+
 ### 9. Player and source lifecycle
 
 - Change stream or player 20 times, less than 2 seconds apart.

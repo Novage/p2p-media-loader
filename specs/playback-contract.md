@@ -322,8 +322,10 @@ inside(window)    = distance ≤ window × rate
   election chooses ([prefetch.md](prefetch.md)).
 - **P2P.** A segment inside it is taken over P2P from any peer that has it.
 
-They are `httpDownloadTimeWindow` and `p2pDownloadTimeWindow`, and at their
-defaults they reach the whole stream; on live the playlist bounds them. The
+They are `httpDownloadTimeWindow` and `p2pDownloadTimeWindow`: by default 30
+seconds and 6000 seconds past the position, so the P2P window reaches most of
+a VOD and the HTTP window a few segments ([prefetch.md](prefetch.md)); on live
+the playlist bounds them. The
 queue starts at the requested segment, so a window never reaches behind the
 position. When the store runs short of space, the windows shrink: at 10 % free
 the P2P window falls to the HTTP window, and at 5 % free both are 0. A window

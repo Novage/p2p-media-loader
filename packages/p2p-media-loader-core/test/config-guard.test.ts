@@ -4,6 +4,18 @@ import { Core } from "../src/core.js";
 import { diagnostics as compiledLedger } from "../src/diagnostics.js";
 import type { CoreConfig, DynamicCoreConfig } from "../src/types.js";
 
+describe("prefetch windows", () => {
+  it("prefetch a few segments over HTTP and far ahead over P2P by default", () => {
+    // A deep HTTP window takes a whole VOD from the origin within a minute;
+    // P2P costs the origin nothing. See specs/prefetch.md.
+    const config = new Core().getConfig();
+    for (const stream of [config.mainStream, config.secondaryStream]) {
+      expect(stream.httpDownloadTimeWindow).toBe(30);
+      expect(stream.p2pDownloadTimeWindow).toBe(6000);
+    }
+  });
+});
+
 describe("swarm identity config", () => {
   it("passes streamIdBuilder from the constructor config to both streams", () => {
     const builder = () => "key";

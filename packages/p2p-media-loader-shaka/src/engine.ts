@@ -206,8 +206,8 @@ export class ShakaP2PEngine {
    *   core: {
    *     // Stop uploading segments to peers
    *     isP2PUploadDisabled: true,
-   *     // 50 minutes of segments will be preemptively downloaded via HTTP connections
-   *     httpDownloadTimeWindow: 3000,
+   *     // 60 seconds of segments ahead of the player's request are fetched via HTTP
+   *     httpDownloadTimeWindow: 60,
    *     // 100 minutes of segments will be preemptively downloaded via P2P connections
    *     p2pDownloadTimeWindow: 6000,
    *   }

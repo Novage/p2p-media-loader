@@ -292,7 +292,7 @@ export type CommonCoreConfig = {
  *
  * const config: CoreConfig = {
  *  urgentBufferThreshold: 15,
- *  httpDownloadTimeWindow: 3000,
+ *  httpDownloadTimeWindow: 30,
  *  p2pDownloadTimeWindow: 6000,
  *  swarmId: "custom swarm ID for video stream",
  * }
@@ -306,7 +306,7 @@ export type CommonCoreConfig = {
  * const config: CoreConfig = {
  *  // Configuration for both streams
  *  urgentBufferThreshold: 20,
- *  httpDownloadTimeWindow: 3000,
+ *  httpDownloadTimeWindow: 30,
  *  p2pDownloadTimeWindow: 6000,
  *  mainStream: {
  *   // Optional configuration for the main stream
@@ -394,14 +394,21 @@ export type StreamConfig = {
    * Defines the time window (in seconds) for HTTP segment downloads. This property specifies the duration,
    * from the segment the player requested last, over which media segments are preemptively fetched using HTTP requests.
    *
-   * To achieve a higher P2P ratio, it is recommended to set `httpDownloadTimeWindow` lower than `p2pDownloadTimeWindow`.
+   * The window is the lead the elected owner of a segment gets: it fetches the
+   * segment before the other peers' players ask for it, so that they find it
+   * on P2P. A few segments of lead are enough; more does not raise the P2P
+   * share, and on VOD it spends CDN traffic on segments a viewer who leaves
+   * never plays. The window starts at the player's last request, so it adds
+   * to the player's own buffer. On live the playlist bounds it, and the
+   * placement keeps the request next to the live edge, so it changes nothing
+   * there. A stream with segments of 15 s or more may want a larger window.
    *
    * NOTE: This setting only takes effect if there is at least one peer connection, and the connected peer
    * does not have the requested segments available to share via P2P.
    *
    * @default
    * ```typescript
-   * httpDownloadTimeWindow: 3000
+   * httpDownloadTimeWindow: 30
    * ```
    */
   httpDownloadTimeWindow: number;
@@ -425,6 +432,10 @@ export type StreamConfig = {
    * This duration determines how much content is downloaded in advance via P2P connections to ensure smooth playback and reduce reliance on HTTP downloads.
    *
    * To achieve a higher P2P ratio, it is recommended to set this time window higher than `httpDownloadTimeWindow` to maximize P2P usage.
+   *
+   * A P2P download never costs the origin, but on a long VOD this window can
+   * fill the segment storage and spend the viewer's data on minutes that are
+   * never played. A mobile app, or a long film, may lower it.
    *
    * @default
    * ```typescript

@@ -17,24 +17,30 @@ HTTP is the failure this section prevents.
 
 How far ahead that reaches is the HTTP window's business, not the election's.
 A live window holds less than the window config asks for, so the candidate set
-is whatever the playlist carries. A long VOD truncates nothing: the default
-window reaches 3000 seconds ahead, an owner fetches what it owns across all of
-it as soon as it is elected, and what stops the peer is the storage brake —
+is whatever the playlist carries. On VOD the default window reaches 30 seconds
+past the player's last request: the owner of a segment needs only a few
+segments of lead to fetch it before the peers near it ask, and a longer reach
+spends origin traffic on segments a viewer who leaves never plays. Measured
+with two peers on a 10.5-minute VOD, a 3000-second window, the default before
+5.0.0, took the whole video from the origin within a minute — 104 to 119
+segments where the players alone fetched 30 to 64 — while 30 seconds took no
+more than the players alone (HLS.js 45 against 64, dash.js 60 against 63,
+Shaka 30 against 30), at the same P2P share as 60 seconds. On live the
+placement keeps the request next to the edge, so the window changes nothing.
+What stops a peer that is given a deep window is the storage brake —
 prefetching halts below ten percent free, and a VOD retains everything from the
 player's last request on ([playback-contract.md](playback-contract.md)). The
 brake stops prefetch only: a segment the player has requested still goes
 through the election, so that a request that is not urgent is not left to
 wait for its buffer to drain — with every peer that waits for this one as its
-owner. A peer therefore
-fills its share of the next fifty minutes and then holds. Whoever would rather
-not spend those bytes on a viewer who may leave lowers `httpDownloadTimeWindow`;
-the election needs no horizon of its own.
+owner. The election needs no horizon of its own.
 
 ## Room
 
 What the election does need is time to run in: time before the players'
-requests for a segment become urgent. On VOD there is no shortage — the HTTP
-window reaches far past anything the player buffers. On live the playlist ends
+requests for a segment become urgent. On VOD the HTTP window gives it: an owner
+fetches up to 30 seconds past its own request, before the peers near it ask.
+On live the playlist ends
 at the edge, and the room is the time between a player's request and its
 buffer draining to the urgency threshold. Every adapter holds the player's
 forward buffer one segment short of the live delay, and the core sets the

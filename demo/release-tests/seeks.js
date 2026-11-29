@@ -30,7 +30,9 @@ export const WAITS = [2, 3, 1.5, 4, 2.5, 3.5, 2, 1.5, 4, 3, 2, 2.5];
 /** Every engine on every VOD stream it plays. */
 export function defaultSteps() {
   const steps = [];
-  for (const p of HLS_ENGINES) steps.push({ p, u: S.MUX });
+  for (const u of [S.MUX, S.HLS_VOD]) {
+    for (const p of HLS_ENGINES) steps.push({ p, u });
+  }
   for (const u of [S.BBB, S.ANGEL, S.NETFLIX]) {
     for (const p of DASH_ENGINES) {
       // Video.js 8 plays neither SegmentBase stream (verification.md).
@@ -95,6 +97,9 @@ async function seek(fraction, wait) {
     buffered,
     ms: ms == null ? null : ms + 30,
     requests,
+    // The rendition playing after the seek: players choose differently, and
+    // a seek costs one segment at the chosen rendition.
+    h: video()?.videoHeight ?? null,
   };
 }
 
