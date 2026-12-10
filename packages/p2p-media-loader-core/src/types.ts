@@ -1023,7 +1023,8 @@ export type StreamIdBuilderContext = {
         readonly url: string;
         /**
          * The HLS master or the MPD as the player handed it to the core; the
-         * Shaka integration first removes an MPD's `PatchLocation`. A
+         * Shaka and dash.js integrations first remove an MPD's
+         * `PatchLocation`. A
          * builder reads from it what the properties leave out, such as the
          * `GROUP-ID` of an HLS audio rendition or the codecs of its group.
          * Use only what every viewer gets alike: not a signed URL or a

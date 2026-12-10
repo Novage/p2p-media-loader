@@ -430,8 +430,9 @@ every 5 minutes with a timer of its own, and takes no driver commands.
 
 Pass: after the first minutes, the JS heap (`performance.memory`), the stored
 segment count, and the count of open resources stay flat; the live latency
-stays at its delay; the count of clock re-parses grows at one for each segment
-duration; the tracker socket count stays the same.
+stays at its delay; on a stream with a clock-based list, the count of clock
+re-parses grows at one for each segment duration (the HLS long-run stream has
+none, and the count stays at 0); the tracker socket count stays the same.
 
 ### 17. Consumer install and documentation
 
@@ -512,8 +513,8 @@ Clappr's. For each:
 - **From its current home.** The source repository is not archived (GitHub
   API, `archived`). A package that moved is loaded from where it moved to,
   as Clappr's plugins moved into the Clappr monorepo.
-- **Pinned copies.** A player that pins its own engine (Video.js 10.0.1 pins
-  `hls.js` 1.6.7 and `dashjs` 5.2.0) is recorded with that version: the demo
+- **Pinned copies.** A player that pins its own engine (Video.js 10.8.0 pins
+  `hls.js` 1.7.4 and `dashjs` 5.2.0) is recorded with that version: the demo
   cannot change it, and the adapter must work with it.
 - **Still maintained.** Record each package's last release. One with no
   release for two years or more (DPlayer: January 2023) is reported as a
