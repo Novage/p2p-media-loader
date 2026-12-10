@@ -154,8 +154,9 @@ Placing a player in a live window means writing settings that are the player's:
 how far behind the edge the playhead sits, and how far ahead of it the player
 fetches. Both are derived from the live window, and the window moves — a
 channel's DVR window fills out after it starts publishing, and each refresh can
-change both numbers. Every adapter that writes such a setting follows the same
-three rules.
+change both numbers. Every adapter that writes such a setting follows the rules
+below; the Shaka and Video.js sections say where those two adapters differ, and
+why.
 
 1. **Ownership is decided from the engine's own default, and once.** A setting
    the integrator configured is theirs and is never written. A setting derived
@@ -174,6 +175,10 @@ three rules.
    narrowest window ever seen, leaving the player buffering less than the core's
    urgency threshold, which is the failure the ceiling exists to prevent
    ([playback-contract.md](playback-contract.md), "The urgency threshold").
+   An engine's own default that is below what the core needs is not a
+   ceiling: Shaka's buffering goal of 10 s is below the urgency threshold,
+   and held as a ceiling it would make every request urgent, so the Shaka
+   adapter raises it.
 4. **What the adapter wrote is given back when it lets the player go**, and
    only while it is still what the player holds. A player outlives the engine
    bound to it — an integrator turns P2P off, or binds a second engine — and a
@@ -592,7 +597,17 @@ placement the player never took would reach past the live edge. A window that
 turns out narrower moves it down, since the playhead is then nearer the edge
 than the placement assumed. It is given back on release like every other
 setting, and each new source starts from Shaka's own value until its first live
-window is sized. Its
+window is sized.
+
+**The adapter does not read these settings back** (rules 3 and 4 above do not
+hold here). Shaka's `getConfiguration()` clones the whole configuration, so the
+adapter compares a window with what it wrote last, not with what the player
+holds. A delay or a buffering goal the integrator writes with `configure()`
+while the engine is bound is overwritten at the next window change, and the
+values the player had at bind are given back on release and at each new
+source, over any the integrator wrote since. An integrator sets both before
+binding the engine. Kept by design: it needs a write after binding, and costs
+only that value (see KNOWN-ISSUES.md). Its
 own out-of-window handling — a seek to the window start plus its safe seek
 offset — covers a playhead that drifts past the tail, so no re-sync setting is
 needed. The MPD's suggested delay is ignored for the same reason HLS.js's
@@ -885,7 +900,11 @@ loader's `loadedplaylist`, which VHS fires before the `loadedmetadata` that
 picks the start position. The forward buffer is a ceiling over this player's
 `playlistController_.goalBufferLength()`, which VHS's segment loaders call: the
 smaller of VHS's own goal and `playerBufferFor` the delay. Nothing page-wide is
-touched.
+touched. A page-wide `GOAL_BUFFER_LENGTH` an integrator raised is capped the
+same way, where the other adapters leave an integrator's buffer setting alone
+(rule 1): VHS grows its goal past `GOAL_BUFFER_LENGTH` on its own, so the
+adapter cannot tell a raised value from VHS's growth. The cap is still more
+than the urgency threshold needs (see KNOWN-ISSUES.md).
 
 One consequence is Video.js's own: VHS ends the seekable range at the same
 delay, so a viewer cannot seek nearer the edge than where the player is

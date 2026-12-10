@@ -276,6 +276,29 @@ The tests themselves are in
 
 ## Decided: kept by design
 
+- **The Shaka adapter overwrites a delay or a buffering goal the integrator
+  writes while the engine is bound.** It compares each live window with what
+  it wrote last, not with what the player holds, because Shaka's
+  `getConfiguration()` clones the whole configuration. A
+  `player.configure("streaming.bufferingGoal", …)` or a
+  `manifest.defaultPresentationDelay` set after `bindShakaPlayer` is written
+  over at the next window change, and the values taken at bind are given
+  back on release and at each new source, over the integrator's later ones.
+  The other adapters treat such a write as a ceiling and leave it on release
+  (specs/player-adapters.md, "Settings an adapter writes", rules 3 and 4).
+  Kept: it needs an integrator who changes these while the engine is bound,
+  and costs only that value; playback goes on. The fix, if one is reported:
+  read the two paths before each write and on release. An integrator sets
+  them before binding.
+- **The Video.js 8 adapter caps a page-wide `GOAL_BUFFER_LENGTH` an
+  integrator raised.** Its ceiling over VHS's goal is the smaller of VHS's
+  own goal and the live window's buffer, and VHS grows its goal past
+  `GOAL_BUFFER_LENGTH` on its own, so the adapter cannot tell an
+  integrator's raised value from VHS's growth. The other adapters leave an
+  integrator's buffer setting alone (rule 1 of "Settings an adapter
+  writes"). Kept: the cap is a segment short of the live delay, more than
+  the urgency threshold needs, and it applies to live streams only.
+
 - **An HLS stream ID is its index in the master, so two viewers who get
   different masters from one URL share swarms of different renditions.** An
   origin that filters renditions by device — HEVC 2160p only for Safari, say
