@@ -382,7 +382,7 @@ The hook: it is called for each HTTP download.
 ### 13. Player wrappers
 
 Play a live HLS stream and a live DASH stream in every player of the demo:
-Video.js 10, DPlayer, Clappr, OpenPlayerJS and MediaElement,
+Video.js 10, DPlayer, ArtPlayer, Clappr, OpenPlayerJS and MediaElement,
 first with the same wrapper in both tabs, then with the raw engine in the
 second tab on the same rendition. Clappr does not autoplay: click its play
 button. Run it in Chrome and in Safari. Both report native HLS

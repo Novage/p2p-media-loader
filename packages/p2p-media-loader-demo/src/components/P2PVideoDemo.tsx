@@ -14,6 +14,7 @@ import { NodeNetwork } from "./nodeNetwork/NodeNetwork";
 import { DebugTools } from "./debugTools/DebugTools";
 import { PlayerKey } from "../types";
 import { HlsjsDPlayer } from "./players/hlsjs/HlsjsDPLayer";
+import { HlsjsArtPlayer } from "./players/hlsjs/HlsjsArtPlayer";
 import { HlsjsClapprPlayer } from "./players/hlsjs/HlsjsClapprPlayer";
 import { HlsjsOpenPlayer } from "./players/hlsjs/HlsjsOpenPlayer";
 import { Shaka } from "./players/shaka/Shaka";
@@ -25,6 +26,7 @@ import { PeerDetails } from "p2p-media-loader-core";
 import { HlsjsIndexedDB } from "./players/hlsjs/HlsjsIndexedDB";
 import { DashJs } from "./players/dashjs/DashJs";
 import { DashJsDPlayer } from "./players/dashjs/DashJsDPlayer";
+import { DashJsArtPlayer } from "./players/dashjs/DashJsArtPlayer";
 import { DashJsMediaElement } from "./players/dashjs/DashJsMediaElement";
 import { VideoJs } from "./players/videojs/VideoJs";
 import { VideoJs10Hls } from "./players/videojs10/VideoJs10Hls";
@@ -53,6 +55,7 @@ const playerComponents = {
   openPlayer_hls: HlsjsOpenPlayer,
   clappr_hls: HlsjsClapprPlayer,
   dplayer_hls: HlsjsDPlayer,
+  artplayer_hls: HlsjsArtPlayer,
   hlsjs_hls: HlsjsPlayer,
   hlsjs_indexeddb_hls: HlsjsIndexedDB,
   shaka: Shaka,
@@ -61,6 +64,7 @@ const playerComponents = {
   mediaElement_hls: HlsjsMediaElement,
   dashjs: DashJs,
   dplayer_dashjs: DashJsDPlayer,
+  artplayer_dashjs: DashJsArtPlayer,
   mediaElement_dashjs: DashJsMediaElement,
   videojs: VideoJs,
   videojs10_hls: VideoJs10Hls,

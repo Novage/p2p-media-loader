@@ -480,6 +480,40 @@ The dash.js engine maps `p2p-media-loader-core` and `p2p-media-loader-core/dash`
 </script>
 ```
 
+### **Integrating P2P with ArtPlayer and HLS.js**
+
+ArtPlayer plays HLS through a custom type, which hands over its video element:
+
+```html
+<script type="module">
+  import { HlsJsP2PEngine } from "p2p-media-loader-hlsjs";
+
+  const HlsWithP2P = HlsJsP2PEngine.injectMixin(window.Hls);
+  const hls = new HlsWithP2P({
+    p2p: {
+      core: {
+        swarmId: "Optional custom swarm ID for stream",
+        // Other P2P engine configuration parameters go here
+      },
+    },
+  });
+
+  const player = new Artplayer({
+    container: "#player",
+    url: streamUrl,
+    type: "m3u8",
+    customType: {
+      m3u8: (video, url) => {
+        hls.attachMedia(video);
+        hls.loadSource(url);
+      },
+    },
+  });
+
+  player.on("destroy", () => hls.destroy());
+</script>
+```
+
 ### **Integrating P2P with Clappr and HLS.js**
 
 Clappr plays HLS through HLS.js, built into `@clappr/player`; the quality menu is the separate `@clappr/level-selector` package of the Clappr monorepo:
@@ -825,6 +859,35 @@ P2P Media Loader modules by those specifiers.
           engine.bindPlayer(dashPlayer); // before initialize()
           dashPlayer.initialize(video, streamUrl, true);
         },
+      },
+    },
+  });
+</script>
+```
+
+### **Integrating P2P with ArtPlayer and dash.js**
+
+```html
+<script type="module">
+  import { MediaPlayer } from "dashjs";
+  import { DashJsP2PEngine } from "p2p-media-loader-dashjs";
+
+  const engine = new DashJsP2PEngine({
+    core: {
+      swarmId: "Optional custom swarm ID for stream",
+      // Other P2P engine configuration parameters go here
+    },
+  });
+
+  const player = new Artplayer({
+    container: "#player",
+    url: streamUrl,
+    type: "mpd",
+    customType: {
+      mpd: (video, url) => {
+        const dashPlayer = MediaPlayer().create();
+        engine.bindPlayer(dashPlayer); // before initialize()
+        dashPlayer.initialize(video, url, true);
       },
     },
   });

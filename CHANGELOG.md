@@ -20,6 +20,10 @@ throughout.
 
 ### Added
 
+- **ArtPlayer examples.** The demo and the API documentation show
+  ArtPlayer with HLS.js and with dash.js. ArtPlayer plays both through a
+  custom type that hands over its video element, as DPlayer does, so no
+  integration package is needed.
 - **`swarmId` can be a function, which names each source's swarm.** The
   player integrations keep one core for a player, so a configured string
   names every source it plays: a player reused for a playlist put every

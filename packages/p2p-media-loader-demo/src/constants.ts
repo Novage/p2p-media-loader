@@ -4,6 +4,7 @@ export const PLAYERS = {
   videojs10_hls: "Video.js 10",
   hlsjs_hls: "HLS.js (raw)",
   dplayer_hls: "DPlayer",
+  artplayer_hls: "ArtPlayer",
   clappr_hls: "Clappr",
   openPlayer_hls: "OpenPlayerJS",
   mediaElement_hls: "MediaElement",
@@ -14,6 +15,7 @@ export const PLAYERS = {
   videojs10_dashjs: "Video.js 10",
   dashjs: "dash.js (raw)",
   dplayer_dashjs: "DPlayer",
+  artplayer_dashjs: "ArtPlayer",
   mediaElement_dashjs: "MediaElement",
   videojs: "Video.js 8 (raw)",
 } as const;

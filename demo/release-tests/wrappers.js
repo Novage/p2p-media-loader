@@ -25,6 +25,7 @@ export function defaultSteps() {
   return [
     { p: "videojs10_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "dplayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
+    { p: "artplayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "clappr_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "openPlayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "mediaElement_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
@@ -32,6 +33,7 @@ export function defaultSteps() {
     { p: "dplayer_shaka", raw: "shaka", u: S.TP8 },
     { p: "clappr_shaka", raw: "shaka", u: S.TP8 },
     { p: "dplayer_dashjs", raw: "dashjs", u: S.TP8 },
+    { p: "artplayer_dashjs", raw: "dashjs", u: S.TP8 },
     { p: "mediaElement_dashjs", raw: "dashjs", u: S.TP8 },
   ];
 }
