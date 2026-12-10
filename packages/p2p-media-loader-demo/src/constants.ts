@@ -5,6 +5,8 @@ export const PLAYERS = {
   hlsjs_hls: "HLS.js (raw)",
   dplayer_hls: "DPlayer",
   artplayer_hls: "ArtPlayer",
+  reactplayer_hls: "ReactPlayer",
+  xgplayer_hls: "xgplayer",
   clappr_hls: "Clappr",
   openPlayer_hls: "OpenPlayerJS",
   mediaElement_hls: "MediaElement",

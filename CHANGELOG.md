@@ -20,10 +20,15 @@ throughout.
 
 ### Added
 
-- **ArtPlayer examples.** The demo and the API documentation show
-  ArtPlayer with HLS.js and with dash.js. ArtPlayer plays both through a
-  custom type that hands over its video element, as DPlayer does, so no
-  integration package is needed.
+- **ArtPlayer, ReactPlayer and xgplayer examples.** The demo and the API
+  documentation show ArtPlayer with HLS.js and with dash.js: it plays both
+  through a custom type that hands over its video element, as DPlayer does.
+  ReactPlayer and xgplayer play HLS through HLS.js, ReactPlayer through Mux's
+  `hls-video-element` and xgplayer through its `xgplayer-hls.js` plugin; the
+  engine's loaders go into the config each builds HLS.js from. Their DASH
+  playback is not supported: ReactPlayer's `dash-video-element` initializes
+  dash.js before the engine can bind it, and xgplayer's DASH plugins use
+  engines of their own or Shaka 2. No integration package is needed.
 - **`swarmId` can be a function, which names each source's swarm.** The
   player integrations keep one core for a player, so a configured string
   names every source it plays: a player reused for a playlist put every

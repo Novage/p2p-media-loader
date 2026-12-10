@@ -26,6 +26,8 @@ export function defaultSteps() {
     { p: "videojs10_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "dplayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "artplayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
+    { p: "reactplayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
+    { p: "xgplayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "clappr_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "openPlayer_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },
     { p: "mediaElement_hls", raw: "hlsjs_hls", u: S.HLS_LIVE },

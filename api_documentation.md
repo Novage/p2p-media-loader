@@ -1118,6 +1118,103 @@ The HLS.js and dash.js integrations therefore drive it directly, with no
 </html>
 ```
 
+### Integrating P2P with ReactPlayer
+
+ReactPlayer plays HLS through Mux's `hls-video-element`, which builds HLS.js
+from its `config` and keeps the instance as its `api`. The HLS.js integration
+drives it, with no package of its own: the engine's loaders go into the
+config, and the engine binds the element's HLS.js through a getter.
+
+React sets the element's `src`, which starts the load, as it renders, but the
+element's own React wrapper sets `config` only afterwards, so the first HLS.js
+is built without the loaders. A callback ref gives the element the config and
+loads it again. DASH is not supported: `dash-video-element` creates and
+initializes dash.js in one step, and the dash.js integration binds between the
+two.
+
+```tsx
+import { useCallback, useEffect, useRef, useState } from "react";
+import ReactPlayer from "react-player";
+import type { HlsConfig } from "hls.js";
+import { HlsJsP2PEngine } from "p2p-media-loader-hlsjs";
+
+type HlsVideoElement = HTMLVideoElement & { api?: unknown; config?: unknown };
+
+export function P2PReactPlayer({ src }: { src: string }) {
+  const elementRef = useRef<HlsVideoElement | null>(null);
+  const [engine] = useState(
+    () =>
+      new HlsJsP2PEngine({
+        core: {
+          swarmId: "Optional custom swarm ID for stream",
+          // Other P2P engine configuration parameters go here
+        },
+      }),
+  );
+  const [hlsConfig] = useState(
+    () => engine.getConfigForHlsJs() as Partial<HlsConfig>,
+  );
+
+  useEffect(() => {
+    engine.bindHls(() => elementRef.current?.api);
+    return () => engine.destroy();
+  }, [engine]);
+
+  const setElement = useCallback(
+    (element: HlsVideoElement | null) => {
+      elementRef.current = element;
+      if (!element) return;
+      element.config = hlsConfig;
+      if (element.api) element.load(); // built before the config arrived
+    },
+    [hlsConfig],
+  );
+
+  return (
+    <ReactPlayer
+      ref={setElement}
+      src={src}
+      config={{ hls: hlsConfig }}
+      preload="auto"
+      playing
+      muted
+      controls
+    />
+  );
+}
+```
+
+### Integrating P2P with xgplayer
+
+xgplayer plays HLS through HLS.js with its `xgplayer-hls.js` plugin, which
+builds HLS.js from `hlsJsPlugin.hlsOpts` and keeps the instance as `hls`. Use
+that plugin: xgplayer's own `xgplayer-hls` and `xgplayer-dash` are engines of
+their own, and `xgplayer-shaka` is built on Shaka 2, so P2P cannot attach to
+them. The plugin uses HLS.js's light build, which has no alternate audio
+tracks, subtitles or DRM.
+
+```javascript
+import Player from "xgplayer";
+import "xgplayer/dist/index.min.css";
+import HlsJsPlugin from "xgplayer-hls.js";
+import { HlsJsP2PEngine } from "p2p-media-loader-hlsjs";
+
+const engine = new HlsJsP2PEngine({
+  core: {
+    swarmId: "Optional custom swarm ID for stream",
+    // Other P2P engine configuration parameters go here
+  },
+});
+
+const player = new Player({
+  el: document.getElementById("player"),
+  url: streamUrl,
+  plugins: [HlsJsPlugin],
+  hlsJsPlugin: { hlsOpts: engine.getConfigForHlsJs() },
+});
+engine.bindHls(() => player.getPlugin("HlsJsPlugin")?.hls);
+```
+
 ## Using P2P Media Loader in older browsers and Smart TVs (IIFE)
 
 For legacy environments that lack ES module support (such as older Smart TVs and deprecated browsers), you can utilize our IIFE builds. In these builds, the library components are exposed via global variables instead of ES module imports.

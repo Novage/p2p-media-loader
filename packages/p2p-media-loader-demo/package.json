@@ -63,8 +63,11 @@
     "p2p-media-loader-hlsjs": "workspace:*",
     "p2p-media-loader-shaka": "workspace:*",
     "p2p-media-loader-videojs": "workspace:*",
+    "react-player": "^3.4.0",
     "shaka-player": "^5.3.7",
-    "video.js": "^8.24.2"
+    "video.js": "^8.24.2",
+    "xgplayer": "^3.0.27",
+    "xgplayer-hls.js": "^3.0.27"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",

@@ -15,6 +15,8 @@ import { DebugTools } from "./debugTools/DebugTools";
 import { PlayerKey } from "../types";
 import { HlsjsDPlayer } from "./players/hlsjs/HlsjsDPLayer";
 import { HlsjsArtPlayer } from "./players/hlsjs/HlsjsArtPlayer";
+import { HlsjsReactPlayer } from "./players/hlsjs/HlsjsReactPlayer";
+import { HlsjsXgPlayer } from "./players/hlsjs/HlsjsXgPlayer";
 import { HlsjsClapprPlayer } from "./players/hlsjs/HlsjsClapprPlayer";
 import { HlsjsOpenPlayer } from "./players/hlsjs/HlsjsOpenPlayer";
 import { Shaka } from "./players/shaka/Shaka";
@@ -56,6 +58,8 @@ const playerComponents = {
   clappr_hls: HlsjsClapprPlayer,
   dplayer_hls: HlsjsDPlayer,
   artplayer_hls: HlsjsArtPlayer,
+  reactplayer_hls: HlsjsReactPlayer,
+  xgplayer_hls: HlsjsXgPlayer,
   hlsjs_hls: HlsjsPlayer,
   hlsjs_indexeddb_hls: HlsjsIndexedDB,
   shaka: Shaka,
