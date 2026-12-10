@@ -93,7 +93,7 @@ This library makes it possible to build large-scale P2P mesh networks — often 
 These steps apply when you bundle the npm packages yourself, with Vite, webpack, Rollup or esbuild. The prebuilt bundles in each package's `dist/` folder already include them.
 
 - **Use the browser's XML parser (MPEG-DASH only).** The MPEG-DASH manifest parser is published for Node and browsers alike, so it imports a complete XML parser, `@xmldom/xmldom`. Every browser already has one. Point that import at `p2p-media-loader-core/shims/xmldom`, which exports the browser's `DOMParser`. This removes about 23 KB, gzipped.
-- **Leave out the diagnostics ledger.** The packages contain a ledger of open resources that is used in testing, and it is off unless you turn it on (see [Diagnostics](#diagnostics) below). Define `__P2PML_DIAGNOSTICS__` as `false` to remove it. This removes about 1.5 KB, gzipped.
+- **Leave out the diagnostics ledger.** The packages contain a ledger of open resources that is used in testing, and it is off unless you turn it on (see [Diagnostics](#diagnostics) below). Define `__P2PML_DIAGNOSTICS__` as `false` to remove it. This removes about 2 KB, gzipped.
 
 Vite:
 

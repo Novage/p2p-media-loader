@@ -199,6 +199,10 @@ To include **P2P Media Loader** in your project using npm, follow these steps:
      player.src({ src: streamUrl, type: "application/x-mpegURL" });
      ```
 
+     The CSS import needs a bundler that loads CSS: Vite does by default; with
+     webpack, add a CSS loader. TypeScript 6 and later also want a declaration
+     for it, such as `declare module "*.css";`, outside Vite's client types.
+
      Bind the engine before the player loads a source, and several players can
      run side by side, each with its own engine and its own swarm. The same
      integration is available as a Video.js plugin. Video.js's types do not
@@ -294,6 +298,10 @@ To include **P2P Media Loader** in your project using npm, follow these steps:
            src: streamUrl,
            // Native HLS on Safari would bypass HLS.js, and with it P2P
            preferPlayback: PlaybackTypes.MSE,
+           // By default the rendition is capped to the player's size, so
+           // viewers with different window sizes land on different
+           // renditions, and a rendition is a swarm
+           capRenditionToPlayerSize: false,
            // The engine supplies HLS.js's own `fLoader` and `pLoader`
            engine: {
              hlsJs: engine.getConfigForHlsJs() as HlsEngineConfig["hlsJs"],
@@ -354,7 +362,7 @@ To include **P2P Media Loader** in your project using npm, follow these steps:
 
      The cast is there because the project has two copies of dash.js: the
      one you installed, whose types the engine takes, and the one
-     `@videojs/dash-video` pins for itself (5.2.0 in Video.js 10.3.0).
+     `@videojs/dash-video` pins for itself (5.2.0 in Video.js 10.8.0).
      TypeScript does not accept one copy's player type as the other's. It is
      the same player either way.
 
@@ -1043,11 +1051,11 @@ The HLS.js and dash.js integrations therefore drive it directly, with no
     <!-- Video.js 10's media elements; pin the version you use -->
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.3.0/media/hlsjs-video.js"
+      src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.8.0/media/hlsjs-video.js"
     ></script>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.3.0/media/dash-video.js"
+      src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.8.0/media/dash-video.js"
     ></script>
   </head>
   <body>
@@ -1097,6 +1105,10 @@ The HLS.js and dash.js integrations therefore drive it directly, with no
         src: "https://example.com/stream.m3u8",
         // Native HLS on Safari would bypass HLS.js, and with it P2P
         preferPlayback: "mse",
+        // By default the rendition is capped to the player's size, so viewers
+        // with different window sizes land on different renditions, and a
+        // rendition is a swarm
+        capRenditionToPlayerSize: false,
         engine: { hlsJs: hlsEngine.getConfigForHlsJs() },
       };
 
@@ -1383,7 +1395,7 @@ Each stream (media quality) is downloaded through its own P2P swarm, identified 
 
 No attribute of the stream — bitrate, frame rate, codecs — enters the default `streamId`, so an origin that rewrites them per request does not split a swarm. See [`specs/segment-identity.md`](specs/segment-identity.md), "Stream identity", for the exact rule.
 
-A server can compute the exact infohashes clients will announce — for example, to ask a tracker for the statistics of each quality, or to allowlist them on a private tracker. The Node-safe helpers are exported from the `p2p-media-loader-core/server` subpath (Node.js 16+). The package is published as ESM only — from a CommonJS project, load it with a dynamic `import()` (or `require()` on Node.js 20.17+):
+A server can compute the exact infohashes clients will announce — for example, to ask a tracker for the statistics of each quality, or to allowlist them on a private tracker. The Node-safe helpers are exported from the `p2p-media-loader-core/server` subpath (Node.js 16+). The package is published as ESM only — from a CommonJS project, load it with a dynamic `import()`; the subpath exports no `require` condition, so `require()` does not resolve it:
 
 ```typescript
 import {
@@ -1421,6 +1433,9 @@ const streamIdOf = (streamType: StreamType, p: StreamProperties) =>
   [streamType, p.codecs, p.width, p.height, p.name, p.language, p.channels]
     .map((value) => value ?? "")
     .join("-");
+
+// The content's own identifier, the same for every viewer of this video.
+declare const videoUuid: string;
 
 // Client: the engine's `core` configuration.
 const config: CoreConfig = {

@@ -37,7 +37,7 @@ That is why they can't be used in production environments. Consider running your
 The requirements to share a stream over P2P are:
 
 - The stream should have the same swarm ID on all the peers. Swarm ID is equal to the stream manifest URL without query parameters by default. If a stream URL is not the same for different peers you can set the swarm ID manually [using configuration](#how-to-manually-set-swarm-id).
-- Every peer's manifest should describe each quality with the same properties: codecs, resolution, frame rate, video range, language, channels and name. Those are what a stream's swarm is derived from. Neither the order of the variants nor the URLs of the variant playlists matter.
+- Every peer's manifest should list the same qualities in the same places: for HLS, the same variants and renditions in the same order in the master playlist; for MPEG-DASH, the same Representation `@id`s. A stream's swarm is named by its type and that place — `main0`, `main1`, …; `main-video-720` — not by its codecs, resolution or bitrate, and the URLs of the variant playlists don't matter. An origin that lists the streams in a different order for different viewers needs a `streamIdBuilder` (see [Predicting swarm infohashes](https://github.com/Novage/p2p-media-loader/blob/main/api_documentation.md#predicting-swarm-infohashes-on-a-server)).
 - Variants should consist of the same segments at the same positions on all the peers - the same media sequence numbers for HLS (see #EXT-X-MEDIA-SEQUENCE), the same presentation times for MPEG-DASH. URLs of the segments don't matter.
 
 ## Is it possible to have 100% P2P ratio?
