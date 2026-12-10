@@ -55,6 +55,9 @@ export const DashJs = ({
     };
     const onQualityChange = () => {
       const auto = qualityElement.value === AUTO_QUALITY;
+      // dash.js declares its settings as a class, but `updateSettings` takes
+      // plain objects, as its documentation shows.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
       player.updateSettings({
         streaming: { abr: { autoSwitchBitrate: { video: auto } } },
       });

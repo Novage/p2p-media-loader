@@ -349,6 +349,9 @@ export class DashJsP2PEngine {
       this.debug(`Setting forward buffer to ${buffer.bufferTimeDefault}`);
       update.buffer = buffer;
     }
+    // dash.js declares its settings as a class, but `updateSettings` takes
+    // plain objects, as its documentation shows.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     this.player.updateSettings({ streaming: update });
     if (delayMoved) this.appliedLiveDelay = target.delay;
     this.appliedBuffer = buffer;
@@ -517,6 +520,9 @@ export class DashJsP2PEngine {
     if (this.appliedLiveDelay !== undefined) return;
 
     this.debug(`Holding liveDelay at ${INITIAL_LIVE_DELAY}`);
+    // dash.js declares its settings as a class, but `updateSettings` takes
+    // plain objects, as its documentation shows.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     this.player.updateSettings({
       streaming: {
         delay: {
@@ -585,6 +591,9 @@ export class DashJsP2PEngine {
 
     if (Object.keys(streaming).length === 0) return;
     this.debug("Restoring the placement the player came with");
+    // dash.js declares its settings as a class, but `updateSettings` takes
+    // plain objects, as its documentation shows.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     this.player.updateSettings({
       streaming: streaming as Parameters<
         MediaPlayerClass["updateSettings"]

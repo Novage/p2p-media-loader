@@ -60,6 +60,6 @@
   },
   "devDependencies": {
     "video.js": "^8.24.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

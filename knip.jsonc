@@ -9,10 +9,6 @@
       // The exports map and the default bundle entry are derived automatically;
       // only what knip cannot see statically is listed here.
       "entry": [
-        // vite.config.ts builds `src/bundle-${variant}.ts` from a template
-        // literal, so only the default variant ("all") is resolved for us.
-        "src/bundle-hls.ts",
-        "src/bundle-dash.ts",
         // Substituted into browser bundles by the `browserBundleAliases` in
         // vite.common.config.ts, so nothing imports them by path.
         "src/manifest/shims/*.ts",
