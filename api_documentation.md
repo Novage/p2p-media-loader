@@ -44,8 +44,8 @@ To include **P2P Media Loader** in your project using npm, follow these steps:
    Install `p2p-media-loader-core` as well, at the same version, when your
    code imports from it: its types (`CoreConfig`, `CoreEventMap` and others),
    the `p2p-media-loader-core/shims/xmldom` alias in
-   [Reduce the Bundle Size](README.md#reduce-the-bundle-size), or a custom
-   integration as [MIGRATION.md](MIGRATION.md) shows one. The engine packages
+   [Reduce the Bundle Size](https://github.com/Novage/p2p-media-loader/blob/main/README.md#reduce-the-bundle-size), or a custom
+   integration as [MIGRATION.md](https://github.com/Novage/p2p-media-loader/blob/main/MIGRATION.md) shows one. The engine packages
    depend on it, but a package manager that does not hoist dependencies, such
    as pnpm, lets your code import only what you installed yourself:
 
@@ -389,7 +389,7 @@ Each engine bundle imports the core, and the core's manifest parsers, by bare sp
 </script>
 ```
 
-The dash.js engine maps `p2p-media-loader-core` and `p2p-media-loader-core/dash` to `p2p-media-loader-core-dash.es.min.js` instead; Shaka and Video.js 8 play both protocols and map all three to `p2p-media-loader-core.es.min.js`. See [MIGRATION.md](MIGRATION.md) for the details. The examples below assume such a map, a player loaded by its own `<script>` tag, and a `streamUrl` with the address of the stream.
+The dash.js engine maps `p2p-media-loader-core` and `p2p-media-loader-core/dash` to `p2p-media-loader-core-dash.es.min.js` instead; Shaka and Video.js 8 play both protocols and map all three to `p2p-media-loader-core.es.min.js`. See [MIGRATION.md](https://github.com/Novage/p2p-media-loader/blob/main/MIGRATION.md) for the details. The examples below assume such a map, a player loaded by its own `<script>` tag, and a `streamUrl` with the address of the stream.
 
 ### **Integrating P2P with a standalone HLS.js player**
 
@@ -1393,7 +1393,7 @@ Each stream (media quality) is downloaded through its own P2P swarm, identified 
 - **HLS:** the stream's type and its index among the master's streams of that type, in the order of the master. The variants are `main0`, `main1`, …, then the alternate video renditions with a playlist of their own; the audio renditions with a playlist of their own are `secondary0`, `secondary1`, …. A playlist listed under several variants counts once. A media playlist played with no master is `main`.
 - **DASH:** the stream's type and its Representation `@id`: `main-video-720`, `secondary-audio-en`.
 
-No attribute of the stream — bitrate, frame rate, codecs — enters the default `streamId`, so an origin that rewrites them per request does not split a swarm. See [`specs/segment-identity.md`](specs/segment-identity.md), "Stream identity", for the exact rule.
+No attribute of the stream — bitrate, frame rate, codecs — enters the default `streamId`, so an origin that rewrites them per request does not split a swarm. See [`specs/segment-identity.md`](https://github.com/Novage/p2p-media-loader/blob/main/specs/segment-identity.md), "Stream identity", for the exact rule.
 
 A server can compute the exact infohashes clients will announce — for example, to ask a tracker for the statistics of each quality, or to allowlist them on a private tracker. The Node-safe helpers are exported from the `p2p-media-loader-core/server` subpath (Node.js 16+). The package is published as ESM only — from a CommonJS project, load it with a dynamic `import()`; the subpath exports no `require` condition, so `require()` does not resolve it:
 

@@ -1019,15 +1019,18 @@ export type StreamIdBuilderContext = {
    */
   manifest:
     | {
+        /** The URL of the HLS master or the MPD. */
         readonly url: string;
         /**
          * The HLS master or the MPD as the player handed it to the core; the
          * Shaka integration first removes an MPD's `PatchLocation`. A
-         * builder reads from it what the properties leave out, such as the `GROUP-ID` of an HLS
-         * audio rendition or the codecs of its group. Use only what every
-         * viewer gets alike: not a signed URL or a session token.
+         * builder reads from it what the properties leave out, such as the
+         * `GROUP-ID` of an HLS audio rendition or the codecs of its group.
+         * Use only what every viewer gets alike: not a signed URL or a
+         * session token.
          */
         readonly text: string;
+        /** All the streams of the manifest, in the order the core reads them. */
         readonly streams: readonly Readonly<ManifestStreamInfo>[];
       }
     | undefined;
