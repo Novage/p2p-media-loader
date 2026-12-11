@@ -21,6 +21,26 @@ type HlsVideoElement = HTMLVideoElement & {
   config?: unknown;
 };
 
+// The element builds HLS.js as soon as React sets its `src`, before it is in
+// the page and before it has the engine's config. React can also make an
+// element in a render it throws away, which never reaches the page or a ref:
+// its HLS.js plays without P2P, and nothing ever destroys it. So the element
+// loads a source only once it is in the page; `setElement` starts it. A load
+// that only lets go of a source still runs.
+void customElements.whenDefined("hls-video").then((element) => {
+  const prototype = element.prototype as {
+    load: (this: HlsVideoElement) => Promise<void>;
+  };
+  const { load } = prototype;
+  prototype.load = function (this: HlsVideoElement) {
+    if (!this.isConnected && this.src) return Promise.resolve();
+    return load.call(this);
+  };
+});
+
+/** The elements `setElement` has started. */
+const loadedElements = new WeakSet<HlsVideoElement>();
+
 /**
  * ReactPlayer plays HLS through Mux's `hls-video-element`, which constructs
  * HLS.js from its `config` and keeps the instance as its `api`. So the
@@ -72,17 +92,32 @@ const P2PReactPlayer = ({
     return () => engine.destroy();
   }, [engine]);
 
-  // The element builds HLS.js from `config` when it loads, but React sets
-  // its `src`, which starts the load, as it renders, and the element's React
-  // wrapper sets `config` only in a layout effect: the first HLS.js is built
-  // with none of the engine's loaders. So the config is given here, and an
-  // element that has already built HLS.js loads again with it.
+  // The element builds HLS.js from `config` when it loads, and the element's
+  // React wrapper sets `config` only in a layout effect. So the config is
+  // given here, and the element, which waits for the page (see above), loads
+  // here once. StrictMode attaches the ref twice to an element it keeps, and
+  // a second load while the first waits to build HLS.js would build two.
   const setElement = useCallback(
     (element: HlsVideoElement | null) => {
+      const previous = elementRef.current;
       elementRef.current = element;
-      if (!element) return;
+      if (!element) {
+        // The element keeps its HLS.js when React removes it, and HLS.js
+        // keeps refreshing a live playlist through the engine's loader, which
+        // starts the destroyed engine's core again. Without a source, the
+        // element destroys its HLS.js. Only once it has left the page:
+        // StrictMode detaches the ref of an element that stays.
+        setTimeout(() => {
+          if (previous && !previous.isConnected) {
+            previous.removeAttribute("src");
+          }
+        });
+        return;
+      }
       element.config = config.hls;
-      if (element.api) element.load();
+      if (loadedElements.has(element)) return;
+      loadedElements.add(element);
+      element.load();
     },
     [config],
   );

@@ -29,8 +29,12 @@ export const DashJsArtPlayer = ({
 
     // ArtPlayer plays DASH through a custom type: it hands over its video
     // element, and dash.js, bound to the P2P engine before it initializes,
-    // does the rest.
+    // does the rest. ArtPlayer calls the custom type a tick after it is
+    // made, so the cleanup can run first — StrictMode's simulated unmount
+    // always does — and a dash.js player made after it would never be reset,
+    // and would keep the engine's core running.
     let dashPlayer: MediaPlayerClass | undefined;
+    let isDestroyed = false;
     const player = new Artplayer({
       container: containerRef.current,
       url: streamUrl,
@@ -39,6 +43,7 @@ export const DashJsArtPlayer = ({
       muted: true,
       customType: {
         mpd: (video, url) => {
+          if (isDestroyed) return;
           dashPlayer = MediaPlayer().create();
           engine.bindPlayer(dashPlayer);
           dashPlayer.initialize(video, url, true);
@@ -47,6 +52,7 @@ export const DashJsArtPlayer = ({
     });
 
     return () => {
+      isDestroyed = true;
       engine.destroy();
       dashPlayer?.reset();
       dashPlayer?.destroy();
