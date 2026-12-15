@@ -377,6 +377,41 @@ describe("HybridLoader: making room for an urgent request", () => {
     loader.destroy();
   });
 
+  it("leaves alone a download that validates HTTP bytes it holds", async () => {
+    // It uses no link; stopped, it would only validate again later.
+    const yielded = count("Prefetch:yielded-to-urgent");
+    let finishValidation: (isValid: boolean) => void = () => undefined;
+    const validateHTTPSegment = vi.fn(
+      () => new Promise<boolean>((resolve) => (finishValidation = resolve)),
+    );
+    const { loader, segment, callbacks, startLoading, status, state } = setup({
+      simultaneousHttpDownloads: 3,
+      validateHTTPSegment,
+    });
+    const held = startLoading(5, "http");
+    const request = state.requests.get(segment(5))!;
+    request.setTotalBytes(16);
+    held.addLoadedChunk(new Uint8Array(16));
+    request.cancel();
+    request.tryCompleteByLoadedBytes(
+      undefined,
+      { onAbort: () => undefined },
+      { validateHTTPSegment },
+      () => undefined,
+    );
+    expect(request.isCompletingFromHeldBytes).toBe(true);
+
+    await loader.loadSegment(segment(0), callbacks);
+    await flush();
+
+    expect(status(5)).toBe("loading");
+    expect(count("Prefetch:yielded-to-urgent")).toBe(yielded);
+    finishValidation(true);
+    await flush();
+    expect(validateHTTPSegment).toHaveBeenCalledTimes(1);
+    loader.destroy();
+  });
+
   it("leaves P2P downloads alone", async () => {
     const { loader, segment, callbacks, startLoading, status, state } = setup();
     startLoading(5, "http");

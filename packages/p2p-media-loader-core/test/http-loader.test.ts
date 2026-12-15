@@ -461,6 +461,7 @@ describe("HttpRequestExecutor finishing a peer's download", () => {
     /** Bytes held before HTTP starts, and who sent them. */
     held: { from: string; length: number; totalBytes?: number }[];
     validateP2PSegment?: StreamConfig["validateP2PSegment"];
+    validateHTTPSegment?: StreamConfig["validateHTTPSegment"];
     /** HTTP's answer, where the test needs another than a correct one. */
     respond?: () => Response;
   }) {
@@ -519,6 +520,7 @@ describe("HttpRequestExecutor finishing a peer's download", () => {
       {
         ...Core.DEFAULT_STREAM_CONFIG,
         validateP2PSegment: options.validateP2PSegment,
+        validateHTTPSegment: options.validateHTTPSegment,
       } as StreamConfig,
       eventTarget,
       "high",
@@ -530,6 +532,139 @@ describe("HttpRequestExecutor finishing a peer's download", () => {
     for (let i = 0; i < 5 && request.status === "loading"; i++) await settle();
     return { request, fetch, rejected, causes, errors };
   }
+
+  describe("with validateHTTPSegment, for HTTP sources that are not trusted", () => {
+    it("validates an HTTP download before it completes", async () => {
+      const validate = vi.fn(() => Promise.resolve(true));
+      const { request } = await finish({
+        held: [],
+        validateHTTPSegment: validate,
+      });
+
+      expect(request.status).toBe("succeed");
+      expect(validate).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["returns false", () => Promise.resolve(false)],
+      ["throws", () => Promise.reject(new Error("no hash"))],
+    ])(
+      "fails the attempt as an HTTP failure when the check %s",
+      async (_how, validateHTTPSegment) => {
+        const { request, rejected, errors } = await finish({
+          held: [],
+          validateHTTPSegment,
+        });
+
+        expect(request.status).toBe("failed");
+        expect(request.failedAttempts.lastAttempt?.error.type).toBe(
+          "http-segment-validation-failed",
+        );
+        // An HTTP attempt is spent, so the retry rules apply.
+        expect(request.failedAttempts.httpAttemptsCount).toBe(1);
+        // The next attempt starts again from byte 0.
+        expect(request.loadedBytes).toBe(0);
+        expect(rejected).toEqual([]);
+        expect(errors.map((e) => e.error.type)).toEqual([
+          "http-segment-validation-failed",
+        ]);
+      },
+    );
+
+    it("validates HTTP's complete bytes before it completes from them, with no request", async () => {
+      const invalid = await finish({
+        held: [{ from: "http", length: SIZE, totalBytes: SIZE }],
+        validateHTTPSegment: () => Promise.resolve(false),
+      });
+      expect(invalid.fetch).not.toHaveBeenCalled();
+      expect(invalid.request.status).toBe("failed");
+      expect(invalid.request.failedAttempts.lastAttempt?.error.type).toBe(
+        "http-segment-validation-failed",
+      );
+      expect(invalid.rejected).toEqual([]);
+    });
+
+    it("knows the size of a body with no length when stopped during the check", async () => {
+      // A webseed answers with no Content-Length. Stopped while the check
+      // runs, the bytes held are complete and later complete from what is
+      // held, with no request for a range past their end.
+      const { request } = await finish({
+        held: [],
+        validateHTTPSegment: () => new Promise<boolean>(() => undefined),
+        respond: () => new Response(new Uint8Array(900).fill(2)),
+      });
+      expect(request.status).toBe("loading");
+      request.cancel();
+
+      expect(request.totalBytes).toBe(900);
+      expect(request.heldBytes.isComplete).toBe(true);
+    });
+
+    it("forgets the size it took from a body that fails the check", async () => {
+      // A cut-off body with no length looks whole; the next attempt must not
+      // be judged by its length.
+      const { request } = await finish({
+        held: [],
+        validateHTTPSegment: () => Promise.resolve(false),
+        respond: () => new Response(new Uint8Array(900).fill(2)),
+      });
+
+      expect(request.status).toBe("failed");
+      expect(request.totalBytes).toBeUndefined();
+    });
+
+    it("resumes its own bytes", async () => {
+      const validate = vi.fn(() => Promise.resolve(true));
+      const { request, fetch } = await finish({
+        held: [{ from: "http", length: 400, totalBytes: SIZE }],
+        validateHTTPSegment: validate,
+      });
+
+      expect(request.status).toBe("succeed");
+      expect(fetch.mock.calls[0][0].headers.get("Range")).toBe("bytes=400-");
+      expect(validate).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["smaller", 500],
+      ["larger", 1500],
+    ])(
+      "judges no peer by a %s size it gave with no bytes",
+      async (_kind, peerSize) => {
+        // The peer gave a size and sent no byte. The answer is a bare 206
+        // with no size headers, which keeps a peer's size where a 200 would
+        // drop it: without the check, a longer body closes the peer and a
+        // shorter one fails the attempt against the peer's size.
+        const validate = vi.fn(() => Promise.resolve(true));
+        const { request, rejected } = await finish({
+          held: [{ from: PEER, length: 0, totalBytes: peerSize as number }],
+          validateHTTPSegment: validate,
+          respond: () => new Response(new Uint8Array(900), { status: 206 }),
+        });
+
+        expect(request.status).toBe("succeed");
+        expect(request.data.byteLength).toBe(900);
+        expect(rejected).toEqual([]);
+        expect(validate).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("starts from byte 0 on a peer's bytes", async () => {
+      // The HTTP source is not trusted: a failed check of the whole segment
+      // could not say whose bytes were wrong.
+      const validate = vi.fn(() => Promise.resolve(true));
+      const { request, fetch } = await finish({
+        held: [{ from: PEER, length: 100 }],
+        validateP2PSegment: () => Promise.resolve(true),
+        validateHTTPSegment: validate,
+      });
+
+      expect(request.status).toBe("succeed");
+      expect(fetch.mock.calls[0][0].headers.get("Range")).toBeNull();
+      expect(new Uint8Array(request.data).every((b) => b === 2)).toBe(true);
+      expect(validate).toHaveBeenCalledTimes(1);
+    });
+  });
 
   it("joins the peer's bytes and HTTP's in order, and validates them as the peer's", async () => {
     const validate = vi.fn(() => Promise.resolve(true));

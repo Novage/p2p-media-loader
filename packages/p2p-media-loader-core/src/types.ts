@@ -173,6 +173,7 @@ export type DynamicStreamProperties =
   | "httpErrorRetries"
   | "p2pErrorRetries"
   | "validateP2PSegment"
+  | "validateHTTPSegment"
   | "httpRequestSetup"
   | "isP2PDisabled"
   | "isP2PUploadDisabled"
@@ -746,8 +747,9 @@ export type StreamConfig = {
    * source finishes it: one that HTTP goes on from is validated with this
    * function too, and a failure closes the connection to that peer. A peer
    * does not go on from another peer's bytes; it starts again from byte 0.
-   * HTTP is trusted: a download of HTTP bytes only is not validated, and a
-   * peer that goes on from HTTP bytes takes on the download.
+   * Unless `validateHTTPSegment` is set, HTTP is trusted: a download of HTTP
+   * bytes only is not validated, and a peer that goes on from HTTP bytes
+   * takes on the download.
    *
    * The promise must settle: every byte is held while it runs, so no
    * timeout ends the download, and the player waits for it.
@@ -763,6 +765,45 @@ export type StreamConfig = {
    * ```
    */
   validateP2PSegment?: (
+    url: string,
+    byteRange: ByteRange | undefined,
+    data: ArrayBuffer,
+  ) => Promise<boolean>;
+
+  /**
+   * An optional function to validate a segment downloaded over HTTP, for a
+   * deployment whose HTTP sources are not trusted: mirrors or webseeds that
+   * other parties run, which `httpRequestSetup` sends requests to.
+   *
+   * A segment whose bytes all came over HTTP is validated with this function
+   * before the player gets it or a peer is offered it. A failure clears the
+   * bytes and fails the attempt with `http-segment-validation-failed`, which
+   * counts against `httpErrorRetries` like any HTTP failure; the next attempt
+   * starts again from byte 0, where `httpRequestSetup` can choose another
+   * source. While it is set, no source goes on from another source's bytes —
+   * HTTP from a peer's, or a peer from HTTP's — so a failed check names one
+   * kind of source. HTTP still resumes its own bytes after a response that
+   * broke off, with a `Range` past the segment's start: send that request to
+   * the same server, or a failed check cannot tell which server was wrong. A
+   * download that holds a peer's bytes is validated with `validateP2PSegment`.
+   *
+   * Leave it unset where the origin is trusted: a segment the origin sends
+   * is what the player plays without P2P, and a retry from it rarely helps.
+   *
+   * The promise must settle: every byte is held while it runs, so no
+   * timeout ends the download, and the player waits for it.
+   *
+   * @param url The URL of the segment to validate.
+   * @param byteRange The optional byte range of the segment.
+   * @param data The downloaded segment data.
+   * @returns A promise that resolves to a boolean indicating whether the segment is valid.
+   *
+   * @default
+   * ```typescript
+   * validateHTTPSegment: undefined
+   * ```
+   */
+  validateHTTPSegment?: (
     url: string,
     byteRange: ByteRange | undefined,
     data: ArrayBuffer,
@@ -1476,7 +1517,11 @@ export type RequestAbortErrorType = "abort" | "bytes-receiving-timeout";
  * `SegmentErrorDetails`.
  */
 export type HttpRequestErrorType =
-  "http-error" | "http-bytes-mismatch" | "http-unexpected-status-code";
+  | "http-error"
+  | "http-bytes-mismatch"
+  | "http-unexpected-status-code"
+  /** The segment failed `validateHTTPSegment`. */
+  | "http-segment-validation-failed";
 
 /** Defines the types of errors specific to peer-to-peer requests. */
 export type PeerRequestErrorType =
@@ -1514,9 +1559,10 @@ export class RequestError<
    * a 503 — to a request for the segment as the playlist gives it. Prefetch
    * makes such requests too: `CoreRequestError.httpStatus` is the status for
    * the player. Absent otherwise: a timeout, a network error, a body of the
-   * wrong length, a peer's failure, and any answer to a range the core asked
-   * for to go on from bytes it held (a `416`, a `403`), or to a byte range
-   * answered with another status than `206`.
+   * wrong length, a segment that failed `validateHTTPSegment`, a peer's
+   * failure, and any answer to a range the core asked for to go on from
+   * bytes it held (a `416`, a `403`), or to a byte range answered with
+   * another status than `206`.
    */
   readonly httpStatus?: number;
 
@@ -1576,8 +1622,9 @@ export class CoreRequestError extends TypedError<"failed" | "aborted"> {
    * The status of the HTTP response that failed the request, for an
    * integration to report to its player as the player's own loader would —
    * a player retries by it. Absent where the failure has no such status: a
-   * timeout, a network error, a body of the wrong length, or an answer to a
-   * range the core asked for itself (see `RequestError.httpStatus`). Absent
+   * timeout, a network error, a body of the wrong length, a segment that
+   * failed `validateHTTPSegment`, or an answer to a range the core asked for
+   * itself (see `RequestError.httpStatus`). Absent
    * too where the request joined an HTTP download that prefetch had started
    * before the player asked: a live segment fetched as soon as the playlist
    * lists it can meet a 404 that the player's own, later request would not.

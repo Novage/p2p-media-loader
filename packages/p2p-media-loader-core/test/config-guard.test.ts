@@ -177,13 +177,7 @@ describe("renamed config keys", () => {
   });
 });
 
-describe("removed config keys", () => {
-  debug.enable("p2pml:diagnostics");
-  compiledLedger?.snapshot();
-  debug.disable();
-  const count = () =>
-    compiledLedger?.snapshot()?.counters["Config:removed-key"] ?? 0;
-
+describe("validateHTTPSegment, removed in an alpha and brought back", () => {
   let warn: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
     warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -192,17 +186,14 @@ describe("removed config keys", () => {
     warn.mockRestore();
   });
 
-  it("warns once for validateHTTPSegment, and says what replaces it", () => {
-    const before = count();
-    const core = new Core({
-      validateHTTPSegment: () => Promise.resolve(true),
-    } as Partial<CoreConfig>);
-    core.applyDynamicConfig({
-      mainStream: { validateHTTPSegment: () => Promise.resolve(true) },
-    } as DynamicCoreConfig);
+  it("takes validateHTTPSegment, in the constructor and at runtime, with no warning", () => {
+    const first = () => Promise.resolve(true);
+    const second = () => Promise.resolve(false);
+    const core = new Core({ validateHTTPSegment: first });
+    expect(core.getConfig().mainStream.validateHTTPSegment).toBe(first);
+    core.applyDynamicConfig({ mainStream: { validateHTTPSegment: second } });
 
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0][0])).toContain("validateP2PSegment");
-    expect(count()).toBe(before + 1);
+    expect(core.getConfig().mainStream.validateHTTPSegment).toBe(second);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

@@ -202,6 +202,19 @@ describe("Peer.downloadSegment on bytes another source sent", () => {
     expect(request.loadedBytes).toBe(0);
   });
 
+  it("starts from byte 0 on HTTP's bytes when HTTP is checked", () => {
+    // The HTTP source is not trusted: a failed check of the whole segment
+    // could not say whose bytes were wrong.
+    const { peer, request } = setup({
+      validateHTTPSegment: () => Promise.resolve(true),
+    });
+    keepBytesFrom(request, "http");
+
+    peer.downloadSegment(request);
+
+    expect(request.loadedBytes).toBe(0);
+  });
+
   it("goes on from another source's bytes when nothing validates", () => {
     const { peer, request } = setup();
     keepBytesFrom(request, "-PM0400-other");
@@ -221,7 +234,10 @@ describe("Peer.downloadSegment going on from bytes another source sent", () => {
   });
 
   /** A data channel the test sends through as the other peer. */
-  function connect(validateP2PSegment: StreamConfig["validateP2PSegment"]) {
+  function connect(
+    validateP2PSegment: StreamConfig["validateP2PSegment"],
+    config: Partial<StreamConfig> = {},
+  ) {
     const listeners: ((event: { data: ArrayBuffer }) => void)[] = [];
     const sent: Uint8Array[] = [];
     const channel = {
@@ -255,6 +271,7 @@ describe("Peer.downloadSegment going on from bytes another source sent", () => {
       },
       {
         ...Core.DEFAULT_STREAM_CONFIG,
+        ...config,
         validateP2PSegment,
         streamType: "main",
         infoHash: "infohash",
@@ -361,6 +378,28 @@ describe("Peer.downloadSegment going on from bytes another source sent", () => {
       "p2p-segment-validation-failed",
     );
     expect(closeConnection).toHaveBeenCalledTimes(1);
+  });
+
+  it("judges no peer by a size HTTP gave with no bytes, when HTTP is checked", async () => {
+    // An untrusted HTTP source said 1000 bytes and sent none; the peer
+    // says 900 and sends them.
+    const { peer, request, segmentRequest, command, deliver, closeConnection } =
+      connect(undefined, { validateHTTPSegment: () => Promise.resolve(true) });
+    request.start({ downloadSource: "http" }, { onAbort: () => undefined });
+    request.setTotalBytes(1000);
+    request.cancel();
+
+    peer.downloadSegment(request);
+    const { i, r, b } = segmentRequest();
+    expect(b).toBeUndefined();
+    command({ c: Command.PeerCommandType.SegmentData, i, r, s: 900 });
+    deliver(new Uint8Array(900).fill(3));
+    command({ c: Command.PeerCommandType.SegmentDataSendingCompleted, i, r });
+    await settled(request);
+
+    expect(request.status).toBe("succeed");
+    expect(request.downloadSource).toBe("p2p");
+    expect(closeConnection).not.toHaveBeenCalled();
   });
 
   it("goes on from another peer's bytes when nothing validates", async () => {

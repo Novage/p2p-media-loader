@@ -154,6 +154,26 @@ throughout.
 
 ### Changed
 
+- **`validateHTTPSegment` checks a segment whose bytes all came over HTTP.**
+  It is for HTTP sources that others run, such as PeerTube's webseeds: a
+  failure fails the attempt with `http-segment-validation-failed`, which
+  counts against `httpErrorRetries`, and the next attempt starts again from
+  byte 0, where `httpRequestSetup` can choose another source. While it is
+  set, no source goes on from another source's bytes, so a failed check names
+  one kind of source; a request that resumes HTTP's own bytes goes to the
+  same server, or the check cannot tell which server failed. A download that holds a peer's bytes is checked with
+  `validateP2PSegment` instead, as 4.x did not. See
+  [MIGRATION.md](MIGRATION.md).
+- **`validateP2PSegment` validates every download that holds a peer's bytes,**
+  also one that HTTP finishes: a failure closes the connection to that peer
+  and does not count against `httpErrorRetries`. Two peer error types are new:
+  `p2p-segment-size-mismatch`, when HTTP gives another size than the peer
+  whose bytes it went on from (that peer is closed, with or without a
+  validator), and `p2p-segment-size-conflict`, when two peers give different
+  sizes (neither is closed, and the next attempt starts at byte 0). An HTTP
+  attempt can fail with `p2p-segment-validation-failed` or
+  `p2p-segment-size-mismatch`: the origin is not at fault, and
+  `onSegmentError` names the peer in `peerId`.
 - **`httpDownloadTimeWindow` is 30 s by default, not 3000 s.** The HTTP
   window is the lead an elected owner gets on the other peers, and a few
   segments are enough. At 3000 s, the swarm took a whole VOD from the origin
@@ -382,19 +402,6 @@ throughout.
 
 ### Removed
 
-- `validateHTTPSegment`, and the error type `http-segment-validation-failed`.
-  HTTP is trusted, and `validateP2PSegment` now validates every download that
-  holds a peer's bytes, also one that HTTP finishes: a failure closes the
-  connection to that peer and does not count against `httpErrorRetries`. A
-  config that still names the key gets a console warning. See
-  [MIGRATION.md](MIGRATION.md). Two peer error types are new:
-  `p2p-segment-size-mismatch`, when HTTP gives another size than the peer
-  whose bytes it went on from (that peer is closed, with or without a
-  validator), and `p2p-segment-size-conflict`, when two peers give different
-  sizes (neither is closed, and the next attempt starts at byte 0). An HTTP
-  attempt can fail with `p2p-segment-validation-failed` or
-  `p2p-segment-size-mismatch`: the origin is not at fault, and
-  `onSegmentError` names the peer in `peerId`.
 - `Core.addStreamIfNoneExists`, `updateStream`, `getStreamSegmentRuntimeIds`,
   `setIsLive` and `setActiveLevelBitrate` — streams, segments and liveness all
   come from the manifest now. `setManifestResponseUrl` is optional: the first

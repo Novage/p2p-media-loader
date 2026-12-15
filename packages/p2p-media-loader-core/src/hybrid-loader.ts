@@ -753,7 +753,11 @@ export class HybridLoader {
   private yieldHttpPrefetchTo(segment: SegmentWithStream) {
     let stopped = false;
     for (const request of this.requests.loadingHttpRequests()) {
-      if (request.segment === segment) continue;
+      // One that completes from its bytes uses no link: stopping it would
+      // only start the same validation again.
+      if (request.segment === segment || request.isCompletingFromHeldBytes) {
+        continue;
+      }
       // One about to finish keeps going: stopped, its segment would be
       // missing from the store when the player asks for it next, and that
       // request would be urgent in turn.
@@ -853,8 +857,9 @@ export class HybridLoader {
 
   /**
    * Completes `request` from the bytes it holds, if it holds all of them: as
-   * HTTP's, with no validation, for HTTP bytes only; as the owning peer's,
-   * validated, for a peer's — a failure closes that peer.
+   * HTTP's, validated only where `validateHTTPSegment` is set, for HTTP bytes
+   * only; as the owning peer's, validated, for a peer's — a failure closes
+   * that peer.
    *
    * @returns Whether the request was complete and is being completed.
    */
@@ -862,7 +867,7 @@ export class HybridLoader {
     return request.tryCompleteByLoadedBytes(
       undefined,
       { onAbort: () => undefined },
-      this.config.validateP2PSegment,
+      this.config,
       (peerId, cause) =>
         this.p2pLoaders.closePeer(request.segment.stream, peerId, cause),
     );

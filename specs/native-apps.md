@@ -82,7 +82,8 @@ duration, so no clock or offset has to agree between them.
   library pins ([packaging.md](packaging.md)). A change to the bundles' names,
   exports or format is a change for it.
 - **Functions in the settings** — `swarmId`, `streamIdBuilder`,
-  `segmentFilter`, `httpRequestSetup` and `validateP2PSegment` — may be the
+  `segmentFilter`, `httpRequestSetup`, `validateP2PSegment` and
+  `validateHTTPSegment` — may be the
   app's Kotlin functions, called across the engine's bridge. The core's
   contract for each, synchronous or not, is what the bridge implements.
 - **No just-in-time compiler.** QuickJS interprets: the core's own work per
