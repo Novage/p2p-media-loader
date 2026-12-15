@@ -7,8 +7,11 @@ import {
   stringToMpdXml,
   toM3u8,
   toPlaylists,
+  type MpdManifest,
   type MpdPlaylist,
   type MpdRepresentationInfo,
+  type MpdSegmentInfo,
+  type MpdTimelineEntry,
 } from "mpd-parser";
 import { ensureObjectValues } from "./shims/object-values.js";
 import type {
@@ -30,6 +33,7 @@ import {
 import { parseSidx } from "./mp4-sidx.js";
 import { parseUtcTime } from "./utc-time.js";
 import type { StreamProperties, StreamType } from "../types.js";
+import { diagnostics } from "../diagnostics.js";
 
 // Supplies a builtin mpd-parser assumes; must run before the first parse.
 ensureObjectValues();
@@ -67,14 +71,20 @@ export const dashManifestParser: ManifestParser = {
     // knows it: a numbered template's segments are computed for that moment.
     const now = context?.now ?? Date.now();
     const inherited = inheritAttributes(mpd, { manifestUri: url, NOW: now });
-    const manifest = toM3u8({
-      dashPlaylists: toPlaylists(
-        withNumberedTemplateTimes(inherited.representationInfo),
-      ),
-      locations: inherited.locations,
-      contentSteering: inherited.contentSteeringInfo,
-      eventStream: inherited.eventStream,
-    });
+    const representations = withBoundedSegmentCounts(
+      withNumberedTemplateTimes(inherited.representationInfo),
+      now,
+    );
+    // mpd-parser makes nothing at all, not even empty lists, of an MPD with
+    // no Representation left.
+    const manifest: MpdManifest = representations.length
+      ? toM3u8({
+          dashPlaylists: toPlaylists(representations),
+          locations: inherited.locations,
+          contentSteering: inherited.contentSteeringInfo,
+          eventStream: inherited.eventStream,
+        })
+      : { playlists: [], mediaGroups: {} };
     const { isLive, channelsByRepresentation, trickModeRepresentations } =
       readMpd(mpd);
     const periodEndOf = periodEnds(inherited.representationInfo);
@@ -211,6 +221,191 @@ function withNumberedTemplateTimes(
 }
 
 /**
+ * The most segments mpd-parser may list for one Representation: about 55
+ * hours of 2 s segments. mpd-parser lists every segment of a Representation
+ * at once, in the player's own callback, at about 2.6 µs each; a static MPD
+ * whose numbered template runs from 1970, as livesim2's does after a live
+ * stream stops, would make it list some 900 million and fail after seconds.
+ */
+const MAX_LISTED_SEGMENTS = 100_000;
+
+/**
+ * The most segments a live numbered template is listed with: about 5.5 hours
+ * of 2 s segments. A live MPD whose segments follow from the clock is parsed
+ * again for each new segment, so its whole list is paid for every few seconds.
+ */
+const MAX_LIVE_SEGMENTS = 10_000;
+
+/**
+ * The Representations, each bounded in how many segments mpd-parser will list
+ * for it. See specs/manifest-registry.md, "Segments core does not register".
+ *
+ * - A live `@duration` `SegmentTemplate` with no `@endNumber` that would list
+ *   more than `MAX_LIVE_SEGMENTS` is given a `timeShiftBufferDepth` of that
+ *   many segments, on the template, so mpd-parser lists only the newest. A
+ *   numbered template counts its segments from the period start, so each one
+ *   listed keeps its number and its identity. Only the copy mpd-parser reads
+ *   changes: the window the core reports for placement is read from the MPD
+ *   as written. A template with `@duration` is counted by it, as mpd-parser
+ *   lists it, also beside a `SegmentTimeline`.
+ * - Any other Representation that would list more than `MAX_LISTED_SEGMENTS`
+ *   is left out, before mpd-parser expands it, and plays without P2P. A
+ *   `SegmentTimeline` cannot be shortened: its segments are numbered from
+ *   its first `S`.
+ */
+function withBoundedSegmentCounts(
+  representations: readonly MpdRepresentationInfo[],
+  now: number,
+): MpdRepresentationInfo[] {
+  const bounded: MpdRepresentationInfo[] = [];
+  for (const info of representations) {
+    const kept = boundedRepresentation(info, now);
+    if (kept) bounded.push(kept);
+    else diagnostics?.count("ManifestParse:representation-left-out");
+  }
+  return bounded;
+}
+
+/**
+ * The Representation as mpd-parser is to read it, with its window clamped
+ * where that bounds it; `undefined` where it is to be left out.
+ */
+function boundedRepresentation(
+  info: MpdRepresentationInfo,
+  now: number,
+): MpdRepresentationInfo | undefined {
+  const { template, base, list, segmentTimeline } = info.segmentInfo;
+  // The one mpd-parser reads, in its own order of preference.
+  const segmentInfo = template ?? base ?? list;
+  if (!segmentInfo) return info;
+  const attributes = { ...info.attributes, ...segmentInfo };
+  // mpd-parser lists a template by its `@duration` where it has one, also
+  // beside a `SegmentTimeline`, which can be inherited from another level.
+  const timeline =
+    segmentInfo === base || (segmentInfo === template && attributes.duration)
+      ? undefined
+      : segmentTimeline;
+  if (timeline) {
+    const repeatsToNow =
+      attributes.type === "dynamic" && openTimelineEntry(info) !== undefined;
+    return timelineSegmentCount(attributes, timeline, repeatsToNow, now) >
+      MAX_LISTED_SEGMENTS
+      ? undefined
+      : info;
+  }
+  if (!attributes.duration) return info;
+  const count = durationSegmentCount(attributes, now);
+  // Only a template: mpd-parser pairs a list's `SegmentURL`s with its times
+  // by their index, so a list shortened at the start would pair them wrong.
+  // And only one that ends at the present: a window that `@endNumber` ends
+  // is not where a depth counted back from the present would put it.
+  if (
+    segmentInfo === template &&
+    attributes.type === "dynamic" &&
+    endNumberOf(attributes.endNumber) === undefined &&
+    count > MAX_LIVE_SEGMENTS
+  ) {
+    diagnostics?.count("ManifestParse:window-clamped");
+    // On the template, whose own depth mpd-parser reads over the MPD's.
+    const timeShiftBufferDepth =
+      (MAX_LIVE_SEGMENTS * attributes.duration) / (attributes.timescale ?? 1);
+    return {
+      ...info,
+      segmentInfo: {
+        ...info.segmentInfo,
+        template: { ...segmentInfo, timeShiftBufferDepth },
+      },
+    };
+  }
+  return count > MAX_LISTED_SEGMENTS ? undefined : info;
+}
+
+type SegmentCountAttributes = MpdRepresentationInfo["attributes"] &
+  MpdSegmentInfo;
+
+/** `@endNumber` as mpd-parser reads it. */
+function endNumberOf(endNumber: string | undefined) {
+  const number = parseInt(endNumber ?? "", 10);
+  return Number.isNaN(number) ? undefined : number;
+}
+
+/** Seconds from the period start to `now`, in epoch milliseconds. */
+function secondsSincePeriodStart(
+  a: MpdRepresentationInfo["attributes"],
+  now: number,
+) {
+  return now / 1000 - ((a.availabilityStartTime ?? 0) + (a.periodStart ?? 0));
+}
+
+/**
+ * How many segments mpd-parser lists for a `@duration` template, list or
+ * base, by its own `segmentRange`: the whole presentation or period of a
+ * static MPD, and of a live one the segments from the start of its
+ * `timeShiftBufferDepth` (by default, the period start) to `now`.
+ */
+function durationSegmentCount(a: SegmentCountAttributes, now: number): number {
+  const segment = (a.duration ?? 0) / (a.timescale ?? 1);
+  const endNumber = endNumberOf(a.endNumber);
+  if (a.type !== "dynamic") {
+    return endNumber ?? (a.periodDuration ?? a.sourceDuration ?? 0) / segment;
+  }
+  const sincePeriodStart = secondsSincePeriodStart(a, now);
+  const start = Math.max(
+    0,
+    Math.floor(
+      (sincePeriodStart - (a.timeShiftBufferDepth ?? Infinity)) / segment,
+    ),
+  );
+  const end =
+    endNumber ??
+    Math.min(
+      Math.ceil((sincePeriodStart + (a.minimumUpdatePeriod ?? 0)) / segment),
+      Math.floor(sincePeriodStart / segment),
+    );
+  return end - start;
+}
+
+/**
+ * How many segments mpd-parser lists for a `SegmentTimeline`. Only a last `S`
+ * with a negative `@r` can run away: where `repeatsToNow` (a live MPD
+ * numbered by `$Number$`), it repeats up to `now`; otherwise, to the end of
+ * the presentation. One that lists nothing (`NaN`) adds nothing.
+ */
+function timelineSegmentCount(
+  a: SegmentCountAttributes,
+  timeline: readonly MpdTimelineEntry[],
+  repeatsToNow: boolean,
+  now: number,
+): number {
+  const timescale = a.timescale ?? 1;
+  let time = -1;
+  let total = 0;
+  timeline.forEach((s, index) => {
+    const duration = s.d ?? 0;
+    const repeat = s.r ?? 0;
+    const start = s.t ?? 0;
+    if (time < 0 || start > time) time = start;
+    let count: number;
+    if (repeat >= 0) {
+      count = repeat + 1;
+    } else if (index + 1 < timeline.length) {
+      count = ((timeline[index + 1].t ?? NaN) - time) / duration;
+    } else if (repeatsToNow) {
+      const periodEnd =
+        secondsSincePeriodStart(a, now) + (a.minimumUpdatePeriod ?? 0);
+      count = Math.ceil((periodEnd * timescale - time) / duration);
+    } else {
+      count = ((a.sourceDuration ?? 0) * timescale - time) / duration;
+    }
+    if (count > 0) {
+      total += count;
+      time += Math.ceil(count) * duration;
+    }
+  });
+  return total;
+}
+
+/**
  * Every segment and initialization segment the playlists list, by location.
  * A WebVTT file given as the AdaptationSet's `BaseURL` alone is one segment.
  * A `SegmentBase` playlist lists none until its index is read, which the core
@@ -264,8 +459,11 @@ function declaredWindows(
       continue;
     }
     const sincePeriodStart = now / 1000 - (availabilityStartTime + periodStart);
+    // A template's own depth is the one mpd-parser reads.
     const window = Math.min(
-      attributes.timeShiftBufferDepth ?? Infinity,
+      segmentInfo.template.timeShiftBufferDepth ??
+        attributes.timeShiftBufferDepth ??
+        Infinity,
       sincePeriodStart,
     );
     if (!(window > 0)) continue;
@@ -411,7 +609,8 @@ function clockOf(
     if (!template?.duration) continue;
     dependsOnClock = true;
     const change = nextNumberedChange(
-      attributes,
+      // A template's own depth is the one mpd-parser reads.
+      { ...attributes, ...template },
       template.duration / (template.timescale ?? 1),
       template.endNumber,
       now,
@@ -448,7 +647,7 @@ function nextNumberedChange(
     (Math.floor(time / segment) + 1) * segment;
 
   const changes: number[] = [];
-  if (Number.isNaN(Number.parseInt(endNumber ?? "", 10))) {
+  if (endNumberOf(endNumber) === undefined) {
     changes.push(nextBoundary(elapsed));
   }
   const depth = attributes.timeShiftBufferDepth;

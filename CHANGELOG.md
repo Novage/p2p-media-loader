@@ -26,6 +26,22 @@ file records what changed and why. Releases before 4.0.0 are listed under
 - The console warning for `validateHTTPSegment`, and the diagnostics counter
   `Config:removed-key`, which nothing records now.
 
+### Fixed
+
+- **A DASH MPD whose segments run from long ago no longer stops the page.**
+  mpd-parser lists every segment of a numbered template at once, in the
+  player's callback. The static MPD of a livesim2 stream that stopped runs
+  from 1970: about 900 million 2 s segments, which held the main thread for
+  2–4 s with dash.js and Shaka before mpd-parser threw. The core now counts
+  each Representation's segments first. A live `@duration` template with no
+  `@endNumber` and more than 10,000 is given a shorter `timeShiftBufferDepth`,
+  so that only its newest segments are listed, with the same numbers and
+  identities; the window it reports for placement is still the MPD's. Any
+  other Representation of more than 100,000, including a `SegmentTimeline`
+  whose last `S` repeats without end, is left out and plays without P2P. The
+  ledger counts both (`ManifestParse:window-clamped`,
+  `ManifestParse:representation-left-out`).
+
 ## 5.0.0
 
 The core parses HLS and MPEG-DASH manifests itself. A player integration no

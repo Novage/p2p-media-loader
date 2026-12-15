@@ -10,6 +10,15 @@ The tests themselves are in
 
 ## Open
 
+- **A live DASH `SegmentTimeline` addressed by `$Time$` whose last `S` has
+  `r="-1"` lists none of that `S`.** mpd-parser repeats such an `S` up to the
+  presentation's duration, which a live MPD does not give, so it lists none
+  of its segments, and they load over HTTP, each a registry miss. With
+  `$Number$` it repeats them up to the present, as the timing model says. Not
+  fixed: the count would have to be given to mpd-parser in place of the
+  `r="-1"`. Found while fixing #583
+  (`test/dash-segment-cap.test.ts`).
+
 - **The HLS.js engine writes its live delay over one written from outside at
   runtime.** An integrator who sets `hls.targetLatency` or
   `liveMaxLatencyDuration` while a live stream plays — not in the config —
@@ -162,12 +171,6 @@ The tests themselves are in
   runs, with the real clock too; none in the rerun. The request goes to the
   player's own HTTP, and playback is not affected, but release test 11 allows
   no registry miss.
-- **The final static MPD of a live DASH stream that ends blocks the page** for
-  1.9–2.1 s, where release test 11 allows 1 s. When livesim2 stops a stream,
-  its final MPD lists every segment since 1970, and the parser builds that
-  list in full. A manifest that fails to parse stops the kept clock-based
-  list, so the core stops re-parsing; the one parse still blocks. The final
-  MPD of a real event counts from the event's own start.
 - **Dropped frames**, up to 27 %, in one of two dash.js tabs on bbb, with high
   renditions decoding in both; 0 % in another run.
 - **In a 60-minute run both tabs stalled twice at the same moments**, with a
@@ -275,6 +278,16 @@ The tests themselves are in
   Shaka's team does not test on so old a browser.
 
 ## Decided: kept by design
+
+- **A live DASH template is listed only for its newest 10,000 segments.**
+  A `SegmentTemplate@duration` live MPD with no `timeShiftBufferDepth` would
+  make mpd-parser list every segment since the period start on each parse,
+  and one with a depth longer than 10,000 segments every segment of that
+  depth. A live MPD of this kind is parsed again for each new segment. A viewer who seeks further back than about 5.5 hours of 2 s
+  segments loads them over HTTP, each a registry miss. The window reported
+  for placement is still the MPD's. See
+  [specs/manifest-registry.md](specs/manifest-registry.md), "Segments core
+  does not register".
 
 - **The Shaka adapter overwrites a delay or a buffering goal the integrator
   writes while the engine is bound.** It compares each live window with what

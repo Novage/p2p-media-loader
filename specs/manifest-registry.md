@@ -409,9 +409,8 @@ for each request. An MPD without a clock ends this, from whatever URL it comes:
 a live event that ended serves a static MPD, often through a redirect or a
 `Location` to another URL, and the live MPD kept would go on listing segments
 that never come. An MPD the player fetched that fails to parse ends it too: the
-player has replaced the kept one with an MPD the core cannot read. livesim2
-ends a stream with a static MPD that lists every segment since 1970, which no
-parser can hold. The registry keeps the segments it listed, and the next MPD
+player has replaced the kept one with an MPD the core cannot read. The
+registry keeps the segments it listed, and the next MPD
 that parses is kept again, so one bad response stops the list only until the
 player's next refresh.
 
@@ -528,6 +527,29 @@ next refresh. That is correct: it is no longer live.
   core does not take it into its own stream, so the downloader, the storage
   and the peers never see it; a segment the filter starts to reject leaves
   the core's stream and its storage.
+- **DASH Representations that would list too many segments** — left out, or
+  for a live numbered template, listed only in part. mpd-parser lists every
+  segment of a Representation at once, in the player's own callback, at about
+  2.6 µs each. A numbered template (`@duration`) counts from the start of a
+  static presentation, or of a live period when the MPD gives no
+  `timeShiftBufferDepth`, and a `SegmentTimeline` whose last `S` has a
+  negative `@r` repeats to the end of the presentation, or for a live
+  `$Number$` template to the present. The final MPD of a livesim2 stream that
+  stopped runs from 1970: some 900 million segments, seconds of a stopped page
+  and then an exception. So the parser counts each Representation's segments
+  as mpd-parser would, before it lists them:
+  - a live `@duration` template with no `@endNumber` and more than 10,000 is
+    given a `timeShiftBufferDepth` of 10,000 segments, so mpd-parser lists
+    only the newest. Its segments are numbered from the period start, so each
+    one listed keeps its number and its identity on every peer. Only the copy
+    mpd-parser reads is changed: the window reported for placement
+    (`declaredWindow`) is still the one the MPD declares. A live MPD of this
+    kind is parsed again for each new segment, which is why its bound is the
+    lower one. A viewer who seeks back further than it loads over HTTP;
+  - any other Representation of more than 100,000 — about 55 hours of 2 s
+    segments — is left out. A `SegmentTimeline` cannot be shortened, since its
+    segments are numbered from its first `S`. Its segments load over HTTP,
+    each a registry miss.
 - **Segments behind an external index that has not arrived** (DASH
   `SegmentBase`) — the stream is registered when the MPD is parsed; its segments
   are added when the player fetches the index, which it does before requesting

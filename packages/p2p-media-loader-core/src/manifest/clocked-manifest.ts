@@ -147,11 +147,9 @@ export class ClockedManifest {
    * Takes in a manifest the player fetched that failed to parse. The kept one
    * is let go, as for one with no clock: the player has replaced it with a
    * manifest the core cannot read, and the kept one would go on listing
-   * segments the player may no longer ask for. A live event that ended can
-   * serve a static MPD too large to parse — livesim2's lists every segment
-   * since 1970. The registry keeps what it listed, and the next manifest that
-   * parses is kept again, so one bad response stops the list only until the
-   * player's next refresh.
+   * segments the player may no longer ask for. The registry keeps what it
+   * listed, and the next manifest that parses is kept again, so one bad
+   * response stops the list only until the player's next refresh.
    */
   failed(source: ManifestSource): void {
     this.release(source, "failed");
