@@ -16,6 +16,7 @@ type HttpConfig = Pick<
   | "httpFirstByteTimeoutMs"
   | "httpRequestSetup"
   | "validateP2PSegment"
+  | "validateHTTPSegment"
 >;
 
 export class HttpRequestExecutor {
@@ -70,11 +71,22 @@ export class HttpRequestExecutor {
     const completed = this.request.tryCompleteByLoadedBytes(
       undefined,
       startControls,
-      this.httpConfig.validateP2PSegment,
+      this.httpConfig,
       this.onPeerBytesRejected,
     );
 
     if (completed) return;
+
+    // HTTP that is checked does not go on from a peer's bytes, or judge a
+    // peer by the size it gave: a failed check of the whole segment would
+    // not say whose bytes were wrong.
+    const held = this.request.heldBytes;
+    if (
+      this.httpConfig.validateHTTPSegment &&
+      (held.hasPeerBytes || held.sizePeer !== undefined)
+    ) {
+      this.request.clearLoadedBytes();
+    }
 
     if (this.request.loadedBytes !== 0) {
       this.requestByteRange = this.requestByteRange ?? { start: 0 };
@@ -248,19 +260,36 @@ export class HttpRequestExecutor {
         );
       }
 
-      // HTTP is trusted: only a download that went on from a peer's bytes
-      // is validated, as that peer's.
-      if (this.isPeersDownload()) {
-        const isValid = await this.request.validateData(
-          this.httpConfig.validateP2PSegment,
-        );
+      // A download that went on from a peer's bytes is validated as that
+      // peer's; one of HTTP bytes only, with `validateHTTPSegment` if set.
+      const isPeersDownload = this.isPeersDownload();
+      const validate = isPeersDownload
+        ? this.httpConfig.validateP2PSegment
+        : this.httpConfig.validateHTTPSegment;
+      if (validate) {
+        // The body ended, so it is the whole segment. With its size known,
+        // bytes that a stop during the check leaves complete from what is
+        // held, and no attempt asks for a range past their end.
+        if (this.request.totalBytes === undefined) {
+          this.request.setTotalBytes(this.request.loadedBytes);
+        }
+        const isValid = await this.request.validateData(validate);
         if (this.isAborted()) {
           throw new DOMException("Request aborted", "AbortError");
         }
         if (!isValid) {
-          throw this.rejectPeer(
-            this.request.heldBytes.owner,
-            "p2p-segment-validation-failed",
+          if (isPeersDownload) {
+            throw this.rejectPeer(
+              this.request.heldBytes.owner,
+              "p2p-segment-validation-failed",
+              "the segment failed validation",
+            );
+          }
+          // The next attempt starts again from byte 0, where
+          // `httpRequestSetup` can choose another source.
+          this.request.clearLoadedBytes();
+          throw new RequestError<"http-segment-validation-failed">(
+            "http-segment-validation-failed",
             "the segment failed validation",
           );
         }

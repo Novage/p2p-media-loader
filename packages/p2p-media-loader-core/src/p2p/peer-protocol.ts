@@ -11,6 +11,7 @@ export type PeerConfig = Pick<
   | "webRtcMaxMessageSize"
   | "p2pErrorRetries"
   | "validateP2PSegment"
+  | "validateHTTPSegment"
 > & { streamType: StreamType; infoHash: string };
 
 export type PeerProtocolEventHandlers = {

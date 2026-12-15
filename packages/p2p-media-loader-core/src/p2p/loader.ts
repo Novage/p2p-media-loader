@@ -362,6 +362,7 @@ export class P2PLoader {
         webRtcMaxMessageSize: this.#config.webRtcMaxMessageSize,
         p2pErrorRetries: this.#config.p2pErrorRetries,
         validateP2PSegment: this.#config.validateP2PSegment,
+        validateHTTPSegment: this.#config.validateHTTPSegment,
         streamType: this.#stream.type,
         infoHash: this.#stream.infoHash,
       },

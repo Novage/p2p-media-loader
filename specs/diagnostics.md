@@ -198,7 +198,6 @@ the groups and the cases a reader of a snapshot must know.
   announce dropped because its socket was lost while it gathered offers
   (`TrackerAnnounce:socket-lost`), a config
   key a release renamed (`Config:renamed-key`, once for each core and key),
-  a config key a release removed (`Config:removed-key`, the same way),
   each stream the core registers (`StreamRegistration:added`) and each that
   fails to register (`StreamRegistration:failed`: a `streamIdBuilder` that
   returned no usable ID or threw — see specs/segment-identity.md), each DASH
@@ -210,7 +209,9 @@ the groups and the cases a reader of a snapshot must know.
   again) — registry misses, evictions by reason, closed peers by cause,
   parses of the player's manifests by result (`ManifestParse`), reads of an
   external segment index by result (`SegmentIndex:read-succeed`, `:no-box`,
-  and `:read-failed` where the parser's reader threw), and clock synchronizations
+  and `:read-failed` where the parser's reader threw), each segment of HTTP
+  bytes that fails `validateHTTPSegment` (`HttpSegment:validation-failed`; a
+  peer's failed check shows as a closed peer), and clock synchronizations
   and re-parses by result. Each player request that the store cannot serve is
   counted by its urgency when it arrives (`SegmentRequest:urgent` and
   `:not-urgent`), and each one that waited and then became urgent

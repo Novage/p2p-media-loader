@@ -104,7 +104,7 @@ export class Core {
   private readonly webTorrentSocketPool = new WebTorrentSocketPool();
   /** Whether the missing WebRTC has been logged and counted already. */
   private webRtcMissingReported = false;
-  /** The renamed or removed config keys this core has reported, each once. */
+  /** The renamed config keys this core has reported, each once. */
   private readonly reportedObsoleteKeys = new Set<string>();
   private readonly logger = debug("p2pml-core:core");
   private readonly socketPoolLogger = debug(

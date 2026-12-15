@@ -180,13 +180,14 @@ paused player that asks for media wants its first frame.
   way.
 
   With `validateP2PSegment` set, a download belongs to the peer whose bytes it
-  holds, whichever source finishes it. HTTP is trusted: a download of HTTP bytes
-  only belongs to no peer and is not validated, and a peer that goes on from
-  HTTP bytes takes on the download. HTTP that goes on from a peer's bytes keeps
-  them, and validates the whole segment as that peer's. A download that already
+  holds, whichever source finishes it. Unless `validateHTTPSegment` is set (see
+  below), HTTP is trusted: a download of HTTP bytes only belongs to no peer and
+  is not validated, and a peer that goes on from HTTP bytes takes on the
+  download, and HTTP that goes on from a peer's bytes keeps them, and validates
+  the whole segment as that peer's. A download that already
   holds every byte completes with no request, as the source that sent them,
-  whichever source was chosen next: as HTTP's, with no validation, for HTTP
-  bytes only; as the owning peer's, validated, for a peer's. An urgent request
+  whichever source was chosen next: as HTTP's for HTTP bytes only, validated
+  only with `validateHTTPSegment`; as the owning peer's, validated, for a peer's. An urgent request
   that completes this way is left to finish: it uses no link, and moving it
   would only start the validation again. If the segment fails, or HTTP gives another
   size than the peer did, the bytes are cleared and the connection to that peer
@@ -194,11 +195,30 @@ paused player that asks for media wants its first frame.
   `httpErrorRetries` and does not end a player's request, and the request goes
   back to HTTP at once, with no P2P attempt. A peer does not go on
   from another peer's bytes: it starts again from byte 0, since it would take
-  the blame for them. Without `validateP2PSegment`, every download goes on from
+  the blame for them. Without either validator, every download goes on from
   the bytes held, whoever sent them.
 
+  An HTTP source is trusted unless `validateHTTPSegment` is set: the origin is
+  what the player plays without P2P, a failed check cannot ban it, and a retry
+  from it rarely helps. A deployment whose HTTP sources are run by others —
+  mirrors or webseeds that `httpRequestSetup` sends requests to — sets it.
+  Then a download of HTTP bytes only is validated before it completes, also
+  one that completes from bytes already held. A failure clears the bytes and
+  fails the attempt with `http-segment-validation-failed`, an HTTP failure
+  that counts against `httpErrorRetries`; the next attempt starts again from
+  byte 0, where `httpRequestSetup` can choose another source. And no source
+  goes on from another source's bytes, or is judged by a size the other
+  source gave: HTTP starts again from byte 0 on a peer's bytes, and a peer
+  forgets HTTP's bytes and size, so a failed check names one kind of source.
+  HTTP still goes on from its own bytes after a response that broke off, with
+  a `Range` past the segment's start; an integration whose `httpRequestSetup`
+  sends such a request to another server cannot tell from a failed check
+  which of the two servers sent the wrong bytes, so it keeps the server for
+  that request.
+
   The request also records who gave its total size: the byte range, HTTP or a
-  peer. With or without a validator, HTTP is the truth: if HTTP gives another
+  peer. With or without `validateP2PSegment`, HTTP is the truth unless
+  `validateHTTPSegment` is set (see above): if HTTP gives another
   size than a peer did (`Content-Length`, `Content-Range`, a `416`, or a longer
   body), that peer is closed, the bytes are cleared, and the attempt fails as
   `p2p-segment-size-mismatch`, which is no origin failure either.

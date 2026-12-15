@@ -334,7 +334,7 @@ export class Peer {
           this.#peerConfig.p2pNotReceivingBytesTimeoutMs,
         onAbort: () => void 0,
       },
-      this.#peerConfig.validateP2PSegment,
+      this.#peerConfig,
       (peerId, cause) => {
         if (peerId === this.id) {
           this.#destroyOnPeerError(cause, "P2P segment validation failed");
@@ -343,6 +343,17 @@ export class Peer {
     );
 
     if (completed) return true;
+
+    // Where HTTP is checked, a peer does not go on from HTTP bytes, or get
+    // judged by a size HTTP gave: a failed check of the whole segment would
+    // not say whose bytes were wrong. With the check set no download mixes
+    // HTTP and peer bytes, so bytes with no peer among them are HTTP's.
+    if (
+      this.#peerConfig.validateHTTPSegment &&
+      !segmentRequest.heldBytes.hasPeerBytes
+    ) {
+      segmentRequest.clearLoadedBytes();
+    }
 
     this.#bandwidthDownload = this.#bandwidthCalculator.startLoading();
     this.#nextRequestId = (this.#nextRequestId + 1) % 1000000000;

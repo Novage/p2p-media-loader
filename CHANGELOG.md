@@ -4,6 +4,28 @@ Upgrade steps for each major version live in [MIGRATION.md](MIGRATION.md); this
 file records what changed and why. Releases before 4.0.0 are listed under
 [GitHub releases](https://github.com/Novage/p2p-media-loader/releases).
 
+## 5.1.0
+
+### Added
+
+- **`validateHTTPSegment` is back, for HTTP sources that others run,** such
+  as PeerTube's webseeds. It checks a segment whose bytes all came over HTTP,
+  also one that completes from bytes already held. A failure fails the
+  attempt with `http-segment-validation-failed`, which counts against
+  `httpErrorRetries`, and the next attempt starts again from byte 0, where
+  `httpRequestSetup` can choose another source. While it is set, no source
+  goes on from, or is judged by, what another source left, so a failed check
+  names one kind of source; a request that resumes HTTP's own bytes goes to
+  the same server, or the check cannot tell which server failed. A download
+  that holds a peer's bytes is still checked with `validateP2PSegment`, which
+  differs from 4.x. Without it, HTTP is trusted, as in 5.0.0. See
+  [MIGRATION.md](MIGRATION.md).
+
+### Removed
+
+- The console warning for `validateHTTPSegment`, and the diagnostics counter
+  `Config:removed-key`, which nothing records now.
+
 ## 5.0.0
 
 The core parses HLS and MPEG-DASH manifests itself. A player integration no

@@ -1486,6 +1486,41 @@ const audioGroupOf = ({ runtimeId, manifest }: StreamIdBuilderContext) => {
 
 The stream ID must be deterministic and identical across all peers of a swarm, and **every distinct stream must map to a distinct ID**. Build it from properties every viewer reads alike — not `bitrate`, which an origin may recompute per request — and from enough of them: resolution alone collides on ladders with several bitrates at the same resolution. The core does not check this: two different streams with one ID are one swarm, and their peers exchange segments of the wrong stream. One rendition listed twice, for two CDNs, may take one ID: viewers on the two copies then share one swarm. A failover from one copy to the other in one player is not tested with a shared ID (see `KNOWN-ISSUES.md`). A builder that returns no usable ID fails the stream's registration (reported through the `onStreamRegistrationError` core event), and the stream plays without P2P. The builder cannot be changed at runtime. Clients can also observe each registered stream's `streamId` and `infoHash` through the `onStreamAdded` core event.
 
+## Validating segments
+
+When set, `validateP2PSegment` checks every segment that holds bytes from a peer, whichever source finishes it; a failure closes the connection to that peer, and the segment loads again from another source. When set, `validateHTTPSegment` (since 5.1.0) checks a segment whose bytes all came over HTTP. Leave it unset where your origin is trusted: what the origin sends is what the player plays without P2P. Set it where HTTP sources are run by others, such as mirrors or webseeds that `httpRequestSetup` sends requests to: a failure counts as an HTTP failure, and the next attempt starts again from byte 0, where `httpRequestSetup` can choose another source. While it is set, no source goes on from another source's bytes, so a failed check names one kind of source. HTTP still resumes its own bytes after a response that broke off, with a `Range` header past the segment's start: send that request to the same server, or a failed check cannot tell which server was wrong.
+
+Both take the same function. For example, with SHA-256 hashes of the segments that your server publishes:
+
+```typescript
+import type { CoreConfig, ByteRange } from "p2p-media-loader-core";
+
+// Your own lookup of the published hash, as lowercase hex.
+declare function expectedSha256(
+  url: string,
+  byteRange: ByteRange | undefined,
+): Promise<string>;
+
+const validate = async (
+  url: string,
+  byteRange: ByteRange | undefined,
+  data: ArrayBuffer,
+) => {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  const hex = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return hex === (await expectedSha256(url, byteRange));
+};
+
+const config: CoreConfig = {
+  validateP2PSegment: validate,
+  validateHTTPSegment: validate, // only for HTTP sources you do not trust
+};
+```
+
+The promise must settle: the core holds the segment, and the player waits, until it does.
+
 ## Keeping segments off P2P
 
 A `segmentFilter` keeps chosen segments off P2P: personalised ads that a server inserts into a shared playlist, for example, which one viewer must not receive from another. The core does not download a segment it rejects and never uploads it; the player loads it itself over HTTP. A segment rejected while its download is in flight can stay stored and announced until it leaves storage, but a peer that asks for it gets nothing. It is a stream option, like `streamIdBuilder`: set it at the top level for both stream types, or in `mainStream` or `secondaryStream` alone. It cannot be changed at runtime.

@@ -5,7 +5,7 @@ import { TRACKER_CLIENT_VERSION_PREFIX } from "./utils/peer.js";
 import { filterUndefinedProps, mergeAndFilterConfig } from "./utils/utils.js";
 
 /**
- * Config keys a major release renamed or removed, each with its counter and
+ * Config keys a major release renamed, each with its counter and
  * the reason it is ignored. The config merge keeps only known keys, so an old
  * one would vanish without a word; a caller in plain JavaScript, or with a
  * config object that is not a literal, gets no compile error for it. Each is
@@ -13,10 +13,7 @@ import { filterUndefinedProps, mergeAndFilterConfig } from "./utils/utils.js";
  * change with it.
  */
 const OBSOLETE_CONFIG_KEYS: Readonly<
-  Record<
-    string,
-    { counter: "Config:renamed-key" | "Config:removed-key"; reason: string }
-  >
+  Record<string, { counter: "Config:renamed-key"; reason: string }>
 > = {
   highDemandTimeWindow: {
     counter: "Config:renamed-key",
@@ -27,11 +24,6 @@ const OBSOLETE_CONFIG_KEYS: Readonly<
     counter: "Config:renamed-key",
     reason:
       'it is renamed "streamIdBuilder", which returns only the stream ID; the core adds the protocol version and the swarm ID. A prefix such as a tenant moves to the stream ID: streamIdBuilder: ({ defaultStreamId }) => `tenant-a-${defaultStreamId}`',
-  },
-  validateHTTPSegment: {
-    counter: "Config:removed-key",
-    reason:
-      "it is removed. HTTP is trusted. A download that holds a peer's bytes is validated with validateP2PSegment, whichever source finishes it",
   },
 };
 
@@ -83,6 +75,7 @@ export const DEFAULT_STREAM_CONFIG: StreamConfig = {
     ],
   },
   validateP2PSegment: undefined,
+  validateHTTPSegment: undefined,
   httpRequestSetup: undefined,
   swarmId: undefined,
   streamIdBuilder: undefined,
@@ -126,10 +119,9 @@ export function mergeCoreConfig(config: Partial<CoreConfig> | undefined): {
 }
 
 /**
- * Warns once for each renamed or removed key a config still names, at its
- * top level or in `mainStream` or `secondaryStream`: the key is ignored.
- * For a renamed key the integrator has to choose a value for the new one;
- * for a removed one, the warning says what replaces it.
+ * Warns once for each renamed key a config still names, at its top level or
+ * in `mainStream` or `secondaryStream`: the key is ignored, and the
+ * integrator has to choose a value for the new one.
  */
 export function reportObsoleteConfigKeys(
   config: unknown,

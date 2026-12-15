@@ -1,6 +1,6 @@
 import * as Utils from "../utils/utils.js";
 
-/** Who sent bytes, or gave a size: HTTP, which is trusted, or one peer. */
+/** Who sent bytes, or gave a size: HTTP or one peer. */
 export type ByteSource =
   | { readonly downloadSource: "http" }
   | { readonly downloadSource: "p2p"; readonly peerId: string };
@@ -31,9 +31,10 @@ export type HeldBytesView = Pick<
  * segment's total size, with who gave it.
  *
  * A download belongs to the peer whose bytes it holds, however many HTTP
- * bytes follow them; HTTP is trusted and the source of truth. Every field
- * changes only through the operations here, so that a clear, a new chunk or
- * a new size leaves no field behind.
+ * bytes follow them; HTTP is the source of truth unless `validateHTTPSegment`
+ * is set, and then the two are not mixed. Every field changes only through
+ * the operations here, so that a clear, a new chunk or a new size leaves no
+ * field behind.
  */
 export class HeldBytes {
   private chunks: Uint8Array[] = [];

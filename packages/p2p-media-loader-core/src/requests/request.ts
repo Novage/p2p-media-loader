@@ -7,8 +7,8 @@ import {
   PeerErrorType,
   RequestError,
   RequestAbortErrorType,
-  RequestErrorType,
   Segment,
+  StreamConfig,
 } from "../types.js";
 import {
   HeldBytes,
@@ -171,7 +171,8 @@ export class Request {
   /**
    * Clears the bytes held if any of them came from a peer other than
    * `peerId`, which is about to go on with the download and validate it
-   * (`HeldBytes.otherPeerThan`). Bytes from HTTP are trusted and kept.
+   * (`HeldBytes.otherPeerThan`). Bytes from HTTP are kept: where HTTP is not
+   * trusted, the peer drops them itself (`Peer.downloadSegment`).
    */
   dropBytesFromOtherPeers(peerId: string) {
     const other = this.held.otherPeerThan(peerId);
@@ -229,8 +230,9 @@ export class Request {
 
   /**
    * Whether the attempt under way completes from the bytes held: it uses no
-   * link and no peer, and only waits for `validateP2PSegment`. Stopping it
-   * would only start the same validation again.
+   * link and no peer, and only waits for its validator, `validateP2PSegment`
+   * or `validateHTTPSegment`. Stopping it would only start the same
+   * validation again.
    */
   get isCompletingFromHeldBytes(): boolean {
     return (
@@ -341,10 +343,11 @@ export class Request {
    * and completes the request without making a network request.
    *
    * The attempt is the bytes' own, whichever loader calls this: HTTP's for
-   * HTTP bytes only, which are trusted and not validated; otherwise the
-   * owning peer's (the latest peer that sent bytes, where several did with
-   * nothing to validate them), validated with `validateP2PSegment`. A failure blames
-   * that peer through `onPeerBytesRejected`.
+   * HTTP bytes only, validated with `validateHTTPSegment` where it is set
+   * and trusted otherwise; else the owning peer's (the latest peer that sent
+   * bytes, where several did with nothing to validate them), validated with
+   * `validateP2PSegment`. A peer's failure blames that peer through
+   * `onPeerBytesRejected`; HTTP's fails the attempt as an HTTP failure.
    *
    * Handles three cases:
    * - loadedBytes === totalBytes: start → validate → complete (returns true)
@@ -364,13 +367,10 @@ export class Request {
       firstByteTimeoutMs?: number;
       onAbort: (errorType: RequestError<RequestAbortErrorType>) => void;
     },
-    validateP2PSegment:
-      | ((
-          url: string,
-          byteRange: Segment["byteRange"],
-          data: ArrayBuffer,
-        ) => Promise<boolean>)
-      | undefined,
+    validators: Pick<
+      StreamConfig,
+      "validateP2PSegment" | "validateHTTPSegment"
+    >,
     onPeerBytesRejected: (peerId: string, cause: PeerDataFault) => void,
   ): boolean {
     const { held } = this;
@@ -390,10 +390,12 @@ export class Request {
       fromHeldBytes: true,
     };
     const { owner } = held;
+    const { validateP2PSegment, validateHTTPSegment } = validators;
     const validate =
-      source.downloadSource === "http" || validateP2PSegment === undefined
-        ? undefined
-        : async (...args: Parameters<typeof validateP2PSegment>) => {
+      source.downloadSource === "http"
+        ? validateHTTPSegment
+        : validateP2PSegment &&
+          (async (...args: Parameters<typeof validateP2PSegment>) => {
             let isValid: boolean;
             try {
               isValid = await validateP2PSegment(...args);
@@ -404,7 +406,7 @@ export class Request {
               onPeerBytesRejected(owner, "validation-failed");
             }
             return isValid;
-          };
+          });
 
     // Start synchronously so the request is immediately in "loading" status.
     const requestControls = this.start(requestData, controls);
@@ -416,7 +418,6 @@ export class Request {
         requestData.downloadSource,
         requestControls,
         validate,
-        "p2p-segment-validation-failed",
       );
     } else {
       requestControls.completeOnSuccess();
@@ -457,7 +458,6 @@ export class Request {
       byteRange: Segment["byteRange"],
       data: ArrayBuffer,
     ) => Promise<boolean>,
-    validationErrorType: RequestErrorType,
   ) {
     const isValid = await this.validateData(validate);
 
@@ -469,7 +469,13 @@ export class Request {
         `${downloadSource} ${this.segment.externalId} validation failed for already-loaded bytes, clearing`,
       );
       this.clearLoadedBytes();
-      requestControls.failWithError(new RequestError(validationErrorType));
+      requestControls.failWithError(
+        new RequestError(
+          downloadSource === "http"
+            ? "http-segment-validation-failed"
+            : "p2p-segment-validation-failed",
+        ),
+      );
       return;
     }
 
@@ -633,6 +639,9 @@ export class Request {
     this.logger(
       `${this.downloadSource} ${this.segment.externalId} failed ${error.type}`,
     );
+    if (error.type === "http-segment-validation-failed") {
+      diagnostics?.count("HttpSegment:validation-failed");
+    }
     this._failedAttempts.add({
       ...this.currentAttempt,
       error,

@@ -242,15 +242,28 @@ master that lists its streams in another order for each request or each
 viewer, a live master that adds or removes a variant, or DASH `@id`s that
 differ from viewer to viewer. See `specs/segment-identity.md`.
 
-### `validateHTTPSegment` is removed
+### `validateHTTPSegment` is removed in 5.0.0, and back in 5.1.0
 
-HTTP is trusted: a failed check cannot ban an origin, and a retry rarely
-helps. `validateP2PSegment` now covers every download that holds a peer's
-bytes, whichever source finishes it: HTTP that goes on from a peer's bytes
-validates the whole segment as that peer's, and a failure closes the
-connection to that peer. The error type `http-segment-validation-failed` is
-removed with it. A config that still names `validateHTTPSegment` gets a
-console warning, and the key is ignored.
+5.0.0 trusts HTTP: a config that still names `validateHTTPSegment` gets a
+console warning, and the key is ignored. `validateP2PSegment` covers every
+download that holds a peer's bytes, whichever source finishes it: HTTP that
+goes on from a peer's bytes validates the whole segment as that peer's, and a
+failure closes the connection to that peer.
+
+5.1.0 brings `validateHTTPSegment` back, for HTTP sources that are not
+trusted, such as mirrors or webseeds that others run. A trusted origin needs
+no check: a segment it sends is what the player plays without P2P, and a retry
+from it rarely helps.
+
+In 4.x it checked every segment that HTTP finished, also one that went on from
+a peer's bytes. In 5.1.0 a download that holds a peer's bytes is still the
+peer's and is checked with `validateP2PSegment`; `validateHTTPSegment` checks
+a segment whose bytes all came over HTTP, and while it is set no source goes
+on from another source's bytes. So a hash check that ran in
+`validateHTTPSegment` in 4.x now runs in both: in `validateHTTPSegment` for
+the HTTP sources and in `validateP2PSegment` for peers. A failure in
+`validateHTTPSegment` fails the attempt with `http-segment-validation-failed`
+and counts against `httpErrorRetries`, as in 4.x.
 
 ### HTTP timeouts
 
