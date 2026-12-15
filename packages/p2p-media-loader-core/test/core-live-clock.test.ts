@@ -238,8 +238,7 @@ describe("Core on a segment list computed from the clock", () => {
   it("lets go of the live MPD once the player's next one fails to parse, until one parses", async () => {
     const { core, parse } = await clockCore();
 
-    // The player's refresh fails to parse: livesim2 ends a stream with a
-    // static MPD that lists every segment since 1970.
+    // The player's refresh fails to parse.
     const failedBefore =
       ledger.snapshot()?.counters["ManifestParse:failed"] ?? 0;
     parse.mockImplementationOnce(() => {

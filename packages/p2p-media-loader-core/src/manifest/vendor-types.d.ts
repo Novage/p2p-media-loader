@@ -190,21 +190,36 @@ declare module "mpd-parser" {
       timeShiftBufferDepth?: number;
       /** Seconds. */
       minimumUpdatePeriod?: number;
+      /** `MPD@type`: `static` or `dynamic`. */
+      type?: string;
+      /** `MPD@mediaPresentationDuration` in seconds, or 0. */
+      sourceDuration?: number;
     };
     segmentInfo: {
-      template?: {
-        /** In `timescale` units. */
-        duration?: number;
-        timescale?: number;
+      template?: MpdSegmentInfo & {
         /** In `timescale` units. */
         presentationTimeOffset?: number;
-        /** Kept as written. */
-        endNumber?: string;
         /** The media URL template. */
         media?: string;
       };
-      segmentTimeline?: { d?: number; r?: number }[];
+      /** `SegmentList`, used where there is no `SegmentTemplate` or `SegmentBase`. */
+      list?: MpdSegmentInfo;
+      /** `SegmentBase`, used where there is no `SegmentTemplate`. */
+      base?: MpdSegmentInfo;
+      segmentTimeline?: MpdTimelineEntry[];
     };
+  };
+  /** One `S` of a `SegmentTimeline`, in `timescale` units. */
+  export type MpdTimelineEntry = { t?: number; d?: number; r?: number };
+  /** What a `SegmentTemplate`, `SegmentList` or `SegmentBase` says of timing. */
+  export type MpdSegmentInfo = {
+    /** In `timescale` units. */
+    duration?: number;
+    timescale?: number;
+    /** Kept as written. */
+    endNumber?: string;
+    /** Seconds; where given, mpd-parser reads it over the MPD's own. */
+    timeShiftBufferDepth?: number;
   };
   export type MpdInheritedAttributes = {
     representationInfo: MpdRepresentationInfo[];
