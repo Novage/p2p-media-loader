@@ -180,6 +180,14 @@ declare module "mpd-parser" {
     attributes: {
       /** The Representation id. */
       id?: string;
+      /** `MPD@type`, `static` where the MPD gives none. */
+      type: "static" | "dynamic";
+      /** The present a live window is computed for, in epoch milliseconds. */
+      NOW: number;
+      /** Milliseconds added to `NOW`. */
+      clientOffset: number;
+      /** `MPD@mediaPresentationDuration` in seconds, 0 where the MPD gives none. */
+      sourceDuration: number;
       /** Epoch seconds. */
       availabilityStartTime?: number;
       /** Seconds from the availability start. */

@@ -493,6 +493,17 @@ next refresh. That is correct: it is no longer live.
   `EXT-X-PRELOAD-HINT`) — see the scope note in
   [architecture.md](architecture.md). Registering a preload hint would announce
   a URL to peers that does not yet resolve.
+- **A DASH `SegmentTemplate@duration` that numbers more than 100,000
+  segments**, about 55 hours of 2 s segments. mpd-parser lists every segment
+  such a template numbers, one object each, while the player waits for the
+  manifest: from the start to the end of the period in a static MPD, and from
+  the period start to the present in a live one with no
+  `timeShiftBufferDepth`. The final static MPD of a live stream that ended
+  can run from 1970, which is some 900 million segments; building them stops
+  the page for seconds before mpd-parser fails on the length of its array.
+  The parser counts the segments as mpd-parser would and leaves such a
+  Representation out before mpd-parser expands it. Its segments go over HTTP
+  without P2P.
 - **Subtitles and captions** (`EXT-X-MEDIA:TYPE=SUBTITLES`; DASH text
   `AdaptationSet`s, whether WebVTT, TTML or IMSC in MP4) and **image
   thumbnails** (`image/jpeg` `AdaptationSet`s) — not video or audio. Closed

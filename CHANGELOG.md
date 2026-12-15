@@ -4,6 +4,20 @@ Upgrade steps for each major version live in [MIGRATION.md](MIGRATION.md); this
 file records what changed and why. Releases before 4.0.0 are listed under
 [GitHub releases](https://github.com/Novage/p2p-media-loader/releases).
 
+## Unreleased
+
+### Fixed
+
+- The final static MPD of a live DASH stream that ended stopped the page for
+  about 2 s, with dash.js and with Shaka. Its `SegmentTemplate@duration`
+  numbered every segment since 1970, some 900 million, and mpd-parser built
+  them all in the player's request callback before it failed on the length of
+  its array. The same held for a live MPD with no `timeShiftBufferDepth` and an
+  early availability start. A Representation whose template numbers more than
+  100,000 segments is now left out before mpd-parser expands it, and counted
+  as `ManifestParse:template-too-long`; its segments go over HTTP. The parse
+  takes milliseconds.
+
 ## 5.0.0
 
 The core parses HLS and MPEG-DASH manifests itself. A player integration no

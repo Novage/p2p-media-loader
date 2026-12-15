@@ -208,7 +208,9 @@ the groups and the cases a reader of a snapshot must know.
   (`Segment:filter-failed`) — these three once for each URL and byte
   range, when it first goes off P2P (a URL with a new token is counted
   again) — registry misses, evictions by reason, closed peers by cause,
-  parses of the player's manifests by result (`ManifestParse`), reads of an
+  parses of the player's manifests by result (`ManifestParse`), each DASH
+  Representation a parse leaves out because its duration template numbers
+  too many segments (`ManifestParse:template-too-long`), reads of an
   external segment index by result (`SegmentIndex:read-succeed`, `:no-box`,
   and `:read-failed` where the parser's reader threw), and clock synchronizations
   and re-parses by result. Each player request that the store cannot serve is

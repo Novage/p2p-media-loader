@@ -7,6 +7,7 @@ import {
   stringToMpdXml,
   toM3u8,
   toPlaylists,
+  type MpdManifest,
   type MpdPlaylist,
   type MpdRepresentationInfo,
 } from "mpd-parser";
@@ -30,6 +31,7 @@ import {
 import { parseSidx } from "./mp4-sidx.js";
 import { parseUtcTime } from "./utc-time.js";
 import type { StreamProperties, StreamType } from "../types.js";
+import { diagnostics } from "../diagnostics.js";
 
 // Supplies a builtin mpd-parser assumes; must run before the first parse.
 ensureObjectValues();
@@ -67,9 +69,12 @@ export const dashManifestParser: ManifestParser = {
     // knows it: a numbered template's segments are computed for that moment.
     const now = context?.now ?? Date.now();
     const inherited = inheritAttributes(mpd, { manifestUri: url, NOW: now });
-    const manifest = toM3u8({
+    // An empty object where no Representation is left.
+    const manifest: Partial<MpdManifest> = toM3u8({
       dashPlaylists: toPlaylists(
-        withNumberedTemplateTimes(inherited.representationInfo),
+        withNumberedTemplateTimes(
+          withoutLongTemplates(inherited.representationInfo),
+        ),
       ),
       locations: inherited.locations,
       contentSteering: inherited.contentSteeringInfo,
@@ -84,7 +89,7 @@ export const dashManifestParser: ManifestParser = {
 
     const streams: ParsedStream[] = [];
     const nonStream: MpdPlaylist[] = [];
-    for (const playlist of manifest.playlists) {
+    for (const playlist of manifest.playlists ?? []) {
       if (isTrickMode(playlist)) {
         nonStream.push(playlist);
         continue;
@@ -93,7 +98,7 @@ export const dashManifestParser: ManifestParser = {
         toStream(playlist, "main", isLive, periodEndOf, videoProperties),
       );
     }
-    const groups = manifest.mediaGroups.AUDIO ?? {};
+    const groups = manifest.mediaGroups?.AUDIO ?? {};
     for (const groupId of Object.keys(groups)) {
       const renditions = groups[groupId];
       for (const label of Object.keys(renditions)) {
@@ -122,7 +127,7 @@ export const dashManifestParser: ManifestParser = {
       }
     }
 
-    const subtitles = manifest.mediaGroups.SUBTITLES ?? {};
+    const subtitles = manifest.mediaGroups?.SUBTITLES ?? {};
     for (const groupId of Object.keys(subtitles)) {
       const renditions = subtitles[groupId];
       for (const label of Object.keys(renditions)) {
@@ -164,6 +169,77 @@ export const dashManifestParser: ManifestParser = {
     };
   },
 };
+
+/**
+ * The most segments a `SegmentTemplate@duration` Representation may number:
+ * about 55 hours of 2 s segments.
+ */
+const MAX_TEMPLATE_SEGMENTS = 100_000;
+
+/**
+ * The Representations, without each one whose `SegmentTemplate@duration`
+ * numbers more than `MAX_TEMPLATE_SEGMENTS` segments.
+ *
+ * mpd-parser lists every segment such a template numbers, one object each,
+ * synchronously, while the player waits for the manifest. A static MPD numbers
+ * them from the start to `Period@duration` or `mediaPresentationDuration`; a
+ * live one with no `timeShiftBufferDepth`, from the period start to the
+ * present. An ended live stream whose availability starts at the epoch thus
+ * numbers some 900 million segments of 2 s: the page stops for seconds, and
+ * mpd-parser then throws on the length of its array. The count follows
+ * mpd-parser's own range. A Representation left out registers nothing, and
+ * its segments go over HTTP without P2P.
+ */
+function withoutLongTemplates(
+  representations: readonly MpdRepresentationInfo[],
+): MpdRepresentationInfo[] {
+  return representations.filter((info) => {
+    const { template, segmentTimeline } = info.segmentInfo;
+    if (!template?.duration || segmentTimeline) return true;
+    const count = templateSegmentCount(
+      info.attributes,
+      template.duration,
+      template,
+    );
+    // A count mpd-parser cannot compute, NaN, lists nothing.
+    if (!(count > MAX_TEMPLATE_SEGMENTS)) return true;
+    diagnostics?.count("ManifestParse:template-too-long");
+    return false;
+  });
+}
+
+/** How many segments mpd-parser lists for a duration template. */
+function templateSegmentCount(
+  attributes: MpdRepresentationInfo["attributes"],
+  duration: number,
+  { timescale = 1, endNumber }: { timescale?: number; endNumber?: string },
+): number {
+  const end = endNumber === undefined ? NaN : parseInt(endNumber, 10);
+  const segmentDuration = duration / timescale;
+  if (attributes.type !== "dynamic") {
+    if (!Number.isNaN(end)) return end;
+    const section = attributes.periodDuration ?? attributes.sourceDuration;
+    return Math.ceil(section / segmentDuration);
+  }
+  const now = (attributes.NOW + attributes.clientOffset) / 1000;
+  const periodStart =
+    Number(attributes.availabilityStartTime) + (attributes.periodStart ?? 0);
+  const depth = attributes.timeShiftBufferDepth ?? Infinity;
+  const first = Math.max(
+    0,
+    Math.floor((now - periodStart - depth) / segmentDuration),
+  );
+  const last = Number.isNaN(end)
+    ? Math.min(
+        Math.ceil(
+          (now + (attributes.minimumUpdatePeriod ?? 0) - periodStart) /
+            segmentDuration,
+        ),
+        Math.floor((now - periodStart) / segmentDuration),
+      )
+    : end;
+  return last - first;
+}
 
 /**
  * The Representations, with the offset taken out of each one a

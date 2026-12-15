@@ -162,12 +162,6 @@ The tests themselves are in
   runs, with the real clock too; none in the rerun. The request goes to the
   player's own HTTP, and playback is not affected, but release test 11 allows
   no registry miss.
-- **The final static MPD of a live DASH stream that ends blocks the page** for
-  1.9–2.1 s, where release test 11 allows 1 s. When livesim2 stops a stream,
-  its final MPD lists every segment since 1970, and the parser builds that
-  list in full. A manifest that fails to parse stops the kept clock-based
-  list, so the core stops re-parsing; the one parse still blocks. The final
-  MPD of a real event counts from the event's own start.
 - **Dropped frames**, up to 27 %, in one of two dash.js tabs on bbb, with high
   renditions decoding in both; 0 % in another run.
 - **In a 60-minute run both tabs stalled twice at the same moments**, with a
