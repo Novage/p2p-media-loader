@@ -102,6 +102,7 @@ function setup() {
     eventTarget,
     "-PM0500-aaaaaaaaaaaa",
     () => {},
+    () => 0,
   );
   return { container, pool, stored };
 }

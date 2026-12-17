@@ -279,6 +279,14 @@ The tests themselves are in
 
 ## Decided: kept by design
 
+- **A peer announces at most 255 ID groups of a stream.** The peer protocol
+  gives the number of groups in one byte. A peer that stored more announces
+  the 255 nearest the position: about 1.8 h of a DASH Representation, or
+  65,280 HLS segments. Its other stored segments are not offered, for
+  example to a viewer who seeks far from it. A protocol that announces them
+  all needs a new `PEER_PROTOCOL_VERSION`: #589. See
+  [specs/segment-identity.md](specs/segment-identity.md).
+
 - **A live DASH template is listed only for its newest 10,000 segments.**
   A `SegmentTemplate@duration` live MPD with no `timeShiftBufferDepth` would
   make mpd-parser list every segment since the period start on each parse,

@@ -88,12 +88,45 @@ export function deserializeInt(bytes: Uint8Array) {
   };
 }
 
+/**
+ * The most groups a similar int array holds: the count is one byte on the wire.
+ * A larger count wraps, and the receiver reads the rest as other fields.
+ */
+export const MAX_SIMILAR_INT_GROUPS = 255;
+
+/** The group of a similar int array that `number` is in: all but its low byte. */
+export function similarIntGroup(number: number) {
+  return number - (number & 0xff);
+}
+
+/**
+ * The numbers of the `MAX_SIMILAR_INT_GROUPS` groups nearest `center`'s, in
+ * their order; all of them when they fit. Groups are as
+ * `serializeUniqueSimilarIntArray` makes them: numbers that differ only in the
+ * low byte. At equal distance, the group ahead is kept.
+ */
+export function nearestSimilarIntGroups(numbers: number[], center: number) {
+  const groups = new Set(numbers.map(similarIntGroup));
+  if (groups.size <= MAX_SIMILAR_INT_GROUPS) return numbers;
+
+  const centerGroup = similarIntGroup(center);
+  const nearest = new Set(
+    [...groups]
+      .sort(
+        (a, b) =>
+          Math.abs(a - centerGroup) - Math.abs(b - centerGroup) || b - a,
+      )
+      .slice(0, MAX_SIMILAR_INT_GROUPS),
+  );
+  return numbers.filter((number) => nearest.has(similarIntGroup(number)));
+}
+
 export function serializeUniqueSimilarIntArray(numbers: number[]) {
   const commonPartNumbersMap = new Map<number, ResizableUint8Array>();
 
   for (const number of numbers) {
-    const diffByte = number & 0xff;
-    const common = number - diffByte;
+    const common = similarIntGroup(number);
+    const diffByte = number - common;
     const bytes = commonPartNumbersMap.get(common) ?? new ResizableUint8Array();
     if (!bytes.length) commonPartNumbersMap.set(common, bytes);
     bytes.push(diffByte);

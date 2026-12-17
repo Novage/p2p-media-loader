@@ -350,6 +350,17 @@ six bytes, consecutive segments are 20 apart, a dozen share a group, and the
 announcement is a few dozen bytes. Finer units buy nothing and cost every peer
 upstream bandwidth on every announcement.
 
+The encoding gives the number of groups in one byte, so an announcement holds at
+most 255 groups. A peer that stored more announces the 255 nearest the position
+— the ID of the segment its player requested last, which is on the scale of the
+other renditions too: time for DASH, the media sequence of aligned renditions
+for HLS — and counts each such announcement
+(`SegmentsAnnouncement:groups-limited`). In 100 ms units a group is 25.6 s, so
+255 groups are about 1.8 h of a DASH Representation; for HLS they are 65,280
+segments. The window moves with each announcement the peer sends: on each
+segment stored, each HTTP download started and each peer that connects. The
+segments outside it are not offered.
+
 **A segment too short for an ID of its own is not shared.** A segment whose
 start and end fall in one 100 ms unit — whose `Math.round(start * 10)` equals
 `Math.round(end * 10 - 0.001)` — has the ID of the segment that starts at its

@@ -126,6 +126,7 @@ function setup(
     eventTarget,
     "-PM0500-aaaaaaaaaaaa",
     () => {},
+    () => 0,
   );
   const channel = createChannel();
   manager.peerConnected?.({

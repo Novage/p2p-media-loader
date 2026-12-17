@@ -109,6 +109,7 @@ function setupDownloading() {
     eventTarget,
     "-PM0500-aaaaaaaaaaaa",
     () => {},
+    () => 0,
   );
   const channel = createChannel();
   manager.listeners.get("peerConnected")?.({

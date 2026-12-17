@@ -5,6 +5,8 @@ import {
   deserializeInt,
   serializeUniqueSimilarIntArray,
   deserializeUniqueSimilarIntArray,
+  nearestSimilarIntGroups,
+  MAX_SIMILAR_INT_GROUPS,
   serializeString,
   deserializeString,
 } from "../src/p2p/commands/binary-serialization.js";
@@ -230,6 +232,51 @@ describe("binary-serialization", () => {
       expect(() => deserializeCommand(bytes)).toThrow(
         "Malformed command buffer: truncated name/type header",
       );
+    });
+  });
+
+  describe("nearestSimilarIntGroups", () => {
+    // Above 2 ** 32, as a live DASH id in 100 ms units is.
+    const base = 2 ** 34;
+    /** One number in each of `count` groups, from group 0. */
+    const oneInEachGroup = (count: number, skip?: number) =>
+      Array.from({ length: count }, (_, group) => group)
+        .filter((group) => group !== skip)
+        .map((group) => base + group * 256 + 5);
+    const groupOf = (number: number) => Math.floor((number - base) / 256);
+
+    it("returns the numbers as they are when their groups fit", () => {
+      const numbers = oneInEachGroup(MAX_SIMILAR_INT_GROUPS);
+      expect(nearestSimilarIntGroups(numbers, base)).toBe(numbers);
+    });
+
+    it("keeps the groups nearest the center, the one ahead at equal distance", () => {
+      // No number in the center's group 150: groups 23–149 and 151–277 are
+      // 254, and of 22 and 278, at equal distance, the one ahead is kept.
+      const numbers = oneInEachGroup(300, 150);
+      const kept = nearestSimilarIntGroups(numbers, base + 150 * 256 + 3);
+
+      expect(kept.map(groupOf)).toEqual([
+        ...Array.from({ length: 127 }, (_, i) => 23 + i),
+        ...Array.from({ length: 128 }, (_, i) => 151 + i),
+      ]);
+    });
+
+    it("keeps what decodes, where all the groups would not", () => {
+      const numbers = oneInEachGroup(300);
+      numbers.splice(151, 0, base + 150 * 256 + 6);
+      const kept = nearestSimilarIntGroups(numbers, base + 150 * 256);
+
+      expect(
+        deserializeUniqueSimilarIntArray(serializeUniqueSimilarIntArray(kept))
+          .numbers,
+      ).toEqual(kept);
+      // The count wraps to 300 - 256 = 44 groups.
+      expect(
+        deserializeUniqueSimilarIntArray(
+          serializeUniqueSimilarIntArray(numbers),
+        ).numbers,
+      ).toHaveLength(44);
     });
   });
 });
