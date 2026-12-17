@@ -65,6 +65,17 @@ file records what changed and why. Releases before 4.0.0 are listed under
   slots. A VOD segment held them for good before. No message on the wire
   changes.
 
+- **A peer that stored a long DASH VOD is no longer closed by the others.**
+  A segment announcement packs the IDs in groups that share all but the low
+  byte, and gives the number of groups in one byte. A peer that stored more
+  than 255 groups of one stream — about 1.8 h of a DASH Representation, or
+  65,280 HLS segments — sent a count that wrapped; each receiver failed to
+  read the announcement and closed the peer as a protocol error. A peer now
+  announces the 255 groups nearest the position, which every 5.x peer reads,
+  and counts each such announcement (`SegmentsAnnouncement:groups-limited`).
+  The other segments it stored are not offered. Fixes #588; #589 tracks a
+  protocol that announces them all.
+
 ## 5.0.0
 
 The core parses HLS and MPEG-DASH manifests itself. A player integration no

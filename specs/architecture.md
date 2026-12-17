@@ -140,7 +140,9 @@ closes a peer that goes past a bound as a protocol error
   refused before it is read.
 - **A command.** A command that spans several messages is joined only up to
   1 MiB. The largest real command, a segment announcement, takes about one
-  byte for each segment, so 1 MiB is many times what any peer announces.
+  byte for each segment and holds at most 255 groups of 256 IDs (see
+  [segment-identity.md](segment-identity.md)), so 1 MiB is many times what
+  any peer announces.
 - **A segment.** Where the size is not yet known from a byte range or from
   HTTP, the size a peer gives is the bound on what core holds for it, so that
   size must be at least 0 and at most `p2pMaxSegmentSize` (256 MiB by

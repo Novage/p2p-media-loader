@@ -266,7 +266,9 @@ the groups and the cases a reader of a snapshot must know.
   (`ShakaSegment:core-throw-to-shaka`). A peer counts each request it answers
   with `SegmentAbsent` because the stream does not hold the segment
   (`SegmentAbsent:not-in-stream`) or because the segment is larger than
-  `p2pMaxSegmentSize` (`SegmentAbsent:over-max-size`), and each chunk of segment bytes it drops
+  `p2pMaxSegmentSize` (`SegmentAbsent:over-max-size`); each announcement it
+  builds of only the 255 ID groups nearest the position, of more it stored
+  (`SegmentsAnnouncement:groups-limited`); and each chunk of segment bytes it drops
   for want of a download to go to (`PeerChunk:dropped`), which
   `onChunkDownloaded` does not report.
 - **Probes:** each segment storage's size; the peers that each swarm's

@@ -11,6 +11,7 @@ import * as Utils from "../utils/utils.js";
 import { EventTarget } from "../utils/event-target.js";
 import { SegmentStorage } from "../segment-storage/index.js";
 import debug from "debug";
+import { nearestSimilarIntGroups } from "./commands/binary-serialization.js";
 
 export type EventTargetMap = Record<`onStorageUpdated-${string}`, () => void> &
   CoreEventMap;
@@ -38,6 +39,7 @@ export class P2PLoader {
   readonly #webTorrentSocketPool: WebTorrentSocketPool;
   readonly #eventTarget: EventTarget<EventTargetMap>;
   readonly #onSegmentAnnouncement: () => void;
+  readonly #getPositionId: () => number;
   readonly #diagnosticsToken: DiagnosticsToken | undefined;
   readonly #unprobePeers: (() => void) | undefined;
   #churnCleanupTimeoutId?: ReturnType<typeof setTimeout>;
@@ -59,6 +61,7 @@ export class P2PLoader {
     eventTarget: EventTarget<EventTargetMap>,
     peerId: string,
     onSegmentAnnouncement: () => void,
+    getPositionId: () => number,
   ) {
     this.#stream = stream;
     this.#requests = requests;
@@ -67,6 +70,7 @@ export class P2PLoader {
     this.#webTorrentSocketPool = webTorrentSocketPool;
     this.#eventTarget = eventTarget;
     this.#onSegmentAnnouncement = onSegmentAnnouncement;
+    this.#getPositionId = getPositionId;
 
     this.#onPeerConnect = eventTarget.getEventDispatcher("onPeerConnect");
     this.#onPeerConnectError =
@@ -298,10 +302,17 @@ export class P2PLoader {
   }
 
   #getSegmentsAnnouncement() {
-    const loaded: number[] = this.#segmentStorage.getStoredSegmentIds(
+    const stored: number[] = this.#segmentStorage.getStoredSegmentIds(
       this.#stream.swarmId,
       this.#stream.streamSwarmId,
     );
+    // More groups than the wire's one-byte count holds would not decode, and
+    // the receiver would close this peer: about 1.8 h of a DASH stream. The
+    // ones nearest the position are what peers watching with it can use.
+    const loaded = nearestSimilarIntGroups(stored, this.#getPositionId());
+    if (loaded !== stored) {
+      diagnostics?.count("SegmentsAnnouncement:groups-limited");
+    }
     const httpLoading: number[] = [];
 
     // Only downloads under way: a stopped or failed one announced as loading

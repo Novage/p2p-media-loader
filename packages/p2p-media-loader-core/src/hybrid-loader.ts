@@ -98,6 +98,10 @@ export class HybridLoader {
       this.eventTarget,
       this.peerId,
       this.requestProcessQueueMicrotask,
+      // The segment requested last. Its ID is on the scale of the other
+      // renditions of its type too: time for DASH, and for HLS the media
+      // sequence, which aligned renditions share.
+      () => this.lastRequestedSegment.externalId,
     );
 
     this.logger = debug(`p2pml-core:hybrid-loader-${activeStream.type}`);

@@ -31,6 +31,7 @@ export class P2PLoadersContainer {
   readonly #eventTarget: EventTarget<CoreEventMap>;
   readonly #peerId: string;
   readonly #onSegmentAnnouncement: () => void;
+  readonly #getPositionId: () => number;
 
   constructor(
     stream: StreamWithSegments,
@@ -41,6 +42,7 @@ export class P2PLoadersContainer {
     eventTarget: EventTarget<CoreEventMap>,
     peerId: string,
     onSegmentAnnouncement: () => void,
+    getPositionId: () => number,
   ) {
     this.#requests = requests;
     this.#segmentStorage = segmentStorage;
@@ -49,6 +51,7 @@ export class P2PLoadersContainer {
     this.#eventTarget = eventTarget;
     this.#peerId = peerId;
     this.#onSegmentAnnouncement = onSegmentAnnouncement;
+    this.#getPositionId = getPositionId;
 
     this.#currentLoaderItem = this.#findOrCreateLoaderForStream(stream);
     this.#logger(
@@ -73,6 +76,7 @@ export class P2PLoadersContainer {
           this.#onSegmentAnnouncement();
         }
       },
+      this.#getPositionId,
     );
     const loggerInfo = LoggerUtils.getStreamString(stream);
     this.#logger(`created new loader: ${loggerInfo}`);
