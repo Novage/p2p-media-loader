@@ -55,6 +55,14 @@ export class Peer {
   readonly #eventHandlers: PeerEventHandlers;
   readonly #peerConfig: PeerConfig;
 
+  /**
+   * This side's `p2pMaxSegmentSize` for the connection, for upload and
+   * download, as taken when the connection was made.
+   */
+  get maxSegmentSize() {
+    return this.#peerConfig.p2pMaxSegmentSize;
+  }
+
   get isDestroyed() {
     return this.#isDestroyed;
   }
@@ -181,10 +189,32 @@ export class Peer {
             break;
           }
 
+          // No segment has a negative size. Kept, it would stay on the request
+          // for the next attempts.
+          if (command.s < 0) {
+            this.#destroyOnPeerError(
+              "protocol-violation",
+              "Peer sent a negative segment size",
+              request.heldBytes.hasBytesFrom(this.id),
+            );
+            break;
+          }
+
           this.#downloadingContext.isSegmentDataCommandReceived = true;
 
           if (request.totalBytes === undefined) {
-            request.setTotalBytes(request.loadedBytes + command.s);
+            const totalBytes = request.loadedBytes + command.s;
+            // Past the bound, the tab would hold whatever the peer goes on
+            // sending.
+            if (totalBytes > this.#peerConfig.p2pMaxSegmentSize) {
+              this.#destroyOnPeerError(
+                "protocol-violation",
+                "Peer sent a segment size over p2pMaxSegmentSize",
+                request.heldBytes.hasBytesFrom(this.id),
+              );
+              break;
+            }
+            request.setTotalBytes(totalBytes);
           } else if (request.totalBytes - request.loadedBytes !== command.s) {
             const sizeFrom = request.heldBytes.sizePeer;
             if (sizeFrom !== undefined && sizeFrom !== this.id) {

@@ -1816,6 +1816,108 @@ describe("HybridLoader: a download stopped with bytes in hand", () => {
     }
   });
 
+  it("lets go of a failed download's bytes once its segment leaves the queue", async () => {
+    // A peer sent 100 bytes and stalled. The bytes wait for a next attempt
+    // while segment 5 is wanted; the player then moves past it, and a VOD
+    // segment stays listed for good, so they would be held for good.
+    const before = livePartials();
+    const left = count("PartialRequest:left-queue");
+    const { loader, segment, callbacks, startLoading, state } = setup({
+      simultaneousHttpDownloads: 3,
+    });
+    const controls = startLoading(5, "p2p");
+    controls.addLoadedChunk(chunk());
+    controls.failWithError(new RequestError("bytes-receiving-timeout"));
+    const failed = state.requests.get(segment(5))!;
+    await loader.loadSegment(segment(4), callbacks);
+    await flush();
+    expect(failed.status).toBe("failed");
+    expect(failed.loadedBytes).toBe(100);
+    expect(livePartials()).toBe(before + 1);
+
+    await loader.loadSegment(segment(20), callbacks);
+    await flush();
+
+    expect(state.requests.get(segment(5))).toBe(failed);
+    expect(failed.loadedBytes).toBe(0);
+    expect(livePartials()).toBe(before);
+    expect(count("PartialRequest:left-queue")).toBe(left + 1);
+    loader.destroy();
+  });
+
+  it("closes the record of a failed download kept with bytes when its segment leaves the live window", async () => {
+    const before = livePartials();
+    const left = count("PartialRequest:left-queue");
+    const { loader, segment, callbacks, startLoading, state } = setup({
+      simultaneousHttpDownloads: 3,
+    });
+    const controls = startLoading(5, "p2p");
+    controls.addLoadedChunk(chunk());
+    controls.failWithError(new RequestError("bytes-receiving-timeout"));
+    const failed = state.requests.get(segment(5))!;
+    await loader.loadSegment(segment(4), callbacks);
+    await flush();
+    expect(livePartials()).toBe(before + 1);
+
+    // The playlist drops segment 5, as a live window moves on.
+    failed.segment.stream.segments.delete(failed.segment.runtimeId);
+    await loader.loadSegment(segment(6), callbacks);
+    await flush();
+
+    expect(state.requests.get(failed.segment)).toBeUndefined();
+    expect(livePartials()).toBe(before);
+    expect(count("PartialRequest:left-queue")).toBe(left + 1);
+    loader.destroy();
+  });
+
+  it("keeps the bytes of no more failed downloads than there are slots, and keeps their failures", async () => {
+    // One HTTP slot and one P2P slot. Peers sent bytes for segments 5, 6
+    // and 7, all in the queue, and stalled: the bytes of the one furthest
+    // ahead are let go, and its request stays with its failure.
+    const dropped = count("PartialRequest:dropped-over-limit");
+    const before = livePartials();
+    const { loader, segment, callbacks, startLoading, state } = setup();
+    for (const i of [7, 5, 6]) {
+      const controls = startLoading(i, "p2p");
+      controls.addLoadedChunk(chunk());
+      controls.failWithError(new RequestError("bytes-receiving-timeout"));
+    }
+
+    await loader.loadSegment(segment(0), callbacks);
+    await flush();
+
+    expect(state.requests.get(segment(5))?.loadedBytes).toBe(100);
+    expect(state.requests.get(segment(6))?.loadedBytes).toBe(100);
+    const furthest = state.requests.get(segment(7));
+    expect(furthest?.status).toBe("failed");
+    expect(furthest?.loadedBytes).toBe(0);
+    expect(furthest?.failedAttempts.p2pAttemptsCount).toBe(1);
+    expect(count("PartialRequest:dropped-over-limit")).toBe(dropped + 1);
+    expect(livePartials()).toBe(before + 2);
+    loader.destroy();
+  });
+
+  it("counts failed and stopped downloads with bytes against one limit", async () => {
+    // Two slots: the failed downloads of segments 5 and 6 are nearer than the
+    // stopped one of segment 7, which is let go.
+    const { loader, segment, callbacks, startLoading, state } = setup();
+    for (const i of [5, 6]) {
+      const controls = startLoading(i, "p2p");
+      controls.addLoadedChunk(chunk());
+      controls.failWithError(new RequestError("bytes-receiving-timeout"));
+    }
+    startLoading(7, "http").addLoadedChunk(chunk());
+    state.requests.get(segment(7))!.cancel();
+
+    await loader.loadSegment(segment(0), callbacks);
+    await flush();
+
+    expect(state.requests.get(segment(5))?.loadedBytes).toBe(100);
+    expect(state.requests.get(segment(6))?.loadedBytes).toBe(100);
+    expect(state.requests.get(segment(7))).toBeUndefined();
+    loader.destroy();
+  });
+
   it("keeps no more stopped downloads than there are slots, nearest first", async () => {
     // One HTTP slot and one P2P slot: two stopped downloads are kept, the
     // one furthest ahead is let go.

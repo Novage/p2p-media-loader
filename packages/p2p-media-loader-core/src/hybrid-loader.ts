@@ -440,7 +440,21 @@ export class HybridLoader {
             !engineRequest &&
             !stream.segments.has(request.segment.runtimeId)
           ) {
+            request.endKept("left-queue");
             this.requests.remove(request);
+            break;
+          }
+          // Its bytes, from a peer that sent some and stalled, are kept as
+          // those of a stopped download are: while the segment is wanted,
+          // and within the same limit. A VOD segment stays listed for good,
+          // so the request stays after, for its failures, without them.
+          if (request.loadedBytes === 0) break;
+          if (engineRequest || queueSegmentIds.has(segment.runtimeId)) {
+            if (request.keep()) diagnostics?.count("PartialRequest:kept");
+            partials.push(request);
+          } else {
+            request.endKept("left-queue");
+            request.clearLoadedBytes();
           }
           break;
 
@@ -482,10 +496,10 @@ export class HybridLoader {
   }
 
   /**
-   * Keeps at most as many paused downloads as there are download slots,
-   * nearest first. Their bytes are held outside the segment storage and its
-   * limit, and a download paused far ahead may wait long for the prefetch to
-   * reach it.
+   * Keeps at most as many paused or failed downloads with bytes as there are
+   * download slots, nearest first. Their bytes are held outside the segment
+   * storage and its limit, and a download paused far ahead may wait long for
+   * the prefetch to reach it. A failed one let go keeps its failures.
    */
   private limitPartialRequests(partials: Request[]) {
     const { simultaneousHttpDownloads, simultaneousP2PDownloads } = this.config;
@@ -494,7 +508,8 @@ export class HybridLoader {
     partials.sort((a, b) => a.segment.startTime - b.segment.startTime);
     for (const request of partials.slice(limit)) {
       request.endKept("dropped-over-limit");
-      this.requests.remove(request);
+      if (request.status === "failed") request.clearLoadedBytes();
+      else this.requests.remove(request);
     }
   }
 

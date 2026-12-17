@@ -361,6 +361,7 @@ export class P2PLoader {
           this.#config.p2pNotReceivingBytesTimeoutMs,
         webRtcMaxMessageSize: this.#config.webRtcMaxMessageSize,
         p2pErrorRetries: this.#config.p2pErrorRetries,
+        p2pMaxSegmentSize: this.#config.p2pMaxSegmentSize,
         validateP2PSegment: this.#config.validateP2PSegment,
         validateHTTPSegment: this.#config.validateHTTPSegment,
         streamType: this.#stream.type,
@@ -501,6 +502,13 @@ export class P2PLoader {
           `refusing to upload empty segment ${segmentExternalId} to peer ${peer.id}: segment storage returned no bytes`,
         );
       }
+      peer.sendSegmentAbsentCommand(segmentExternalId, requestId);
+      return;
+    }
+    // A requester that keeps the same bound closes a peer that gives a size
+    // past it, which it learns only from here where it has no byte range.
+    if (!segment.byteRange && segmentData.byteLength > peer.maxSegmentSize) {
+      diagnostics?.count("SegmentAbsent:over-max-size");
       peer.sendSegmentAbsentCommand(segmentExternalId, requestId);
       return;
     }

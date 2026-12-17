@@ -128,6 +128,37 @@ The last two can only happen where a storage implementation does not own its
 bytes, so both are logged rather than passed over quietly — a peer that seeds
 nothing is otherwise indistinguishable from a peer with no peers.
 
+## What a peer can make the core hold
+
+Anyone who knows a swarm's ID can join it, so every byte a peer sends is
+untrusted input. Core bounds what one peer can make it allocate or hold, and
+closes a peer that goes past a bound as a protocol error
+(`PeerClosed:protocol-violation`):
+
+- **A text message.** The protocol sends only binary messages. A text one
+  would be read as an array length — ten bytes asking for gigabytes — so it is
+  refused before it is read.
+- **A command.** A command that spans several messages is joined only up to
+  1 MiB. The largest real command, a segment announcement, takes about one
+  byte for each segment, so 1 MiB is many times what any peer announces.
+- **A segment.** Where the size is not yet known from a byte range or from
+  HTTP, the size a peer gives is the bound on what core holds for it, so that
+  size must be at least 0 and at most `p2pMaxSegmentSize` (256 MiB by
+  default); each side of a connection keeps the bound it had when the
+  connection was made. Where the size is known, a peer that gives another one is already
+  refused. A peer that holds a segment past its own bound answers
+  `SegmentAbsent`, so that a requester with the same bound does not close it.
+  The bytes of a download that failed — a peer that sent some and stalled —
+  are kept for a next attempt as those of a download stopped for an urgent
+  request are: only while the segment is still in the queue, and for at most
+  as many downloads as there are download slots, nearest first. What a peer
+  can make core hold outside the storage is then at most the bound for each
+  download under way and for each one kept.
+
+Each bound is checked by the receiver alone, with no message of its own, and
+a peer that keeps to the protocol meets one only with a segment larger than
+`p2pMaxSegmentSize`.
+
 ## Why manifests are observed, not polled
 
 Core parses the manifest responses the player already makes, rather than

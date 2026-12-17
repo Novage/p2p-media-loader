@@ -232,13 +232,15 @@ the groups and the cases a reader of a snapshot must know.
   A player's request that already holds every byte, after an attempt that
   failed or stopped after its last chunk, is completed from them before any
   source is chosen (`SegmentRequest:completed-from-held-bytes`).
-  So is each download stopped
+  So is each download stopped, or failed,
   with bytes in hand that is kept to go on from them (`PartialRequest:kept`),
   and how each kept one ends: resumed by a new attempt
   (`PartialRequest:resumed`), its bytes cleared for a source that validates
   (`PartialRequest:cleared`), let go as its segment left the queue
   (`PartialRequest:left-queue`), or let go because more were kept than there
-  are download slots (`PartialRequest:dropped-over-limit`). Each kept one is
+  are download slots (`PartialRequest:dropped-over-limit`); a failed one let
+  go while its segment is still in the stream keeps its request, without the
+  bytes. Each kept one is
   also a `PartialRequest` record, open until it ends or its loader is
   destroyed. Each queue pass run again because a
   request settled during the pass is counted (`QueuePass:after-settle`), and
@@ -263,7 +265,8 @@ the groups and the cases a reader of a snapshot must know.
   core threw on that it hands to Shaka's own plugin
   (`ShakaSegment:core-throw-to-shaka`). A peer counts each request it answers
   with `SegmentAbsent` because the stream does not hold the segment
-  (`SegmentAbsent:not-in-stream`), and each chunk of segment bytes it drops
+  (`SegmentAbsent:not-in-stream`) or because the segment is larger than
+  `p2pMaxSegmentSize` (`SegmentAbsent:over-max-size`), and each chunk of segment bytes it drops
   for want of a download to go to (`PeerChunk:dropped`), which
   `onChunkDownloaded` does not report.
 - **Probes:** each segment storage's size; the peers that each swarm's

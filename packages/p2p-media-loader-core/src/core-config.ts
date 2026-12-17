@@ -58,6 +58,7 @@ export const DEFAULT_STREAM_CONFIG: StreamConfig = {
   p2pDownloadTimeWindow: 6000,
   webRtcMaxMessageSize: 64 * 1024 - 1,
   p2pNotReceivingBytesTimeoutMs: 2000,
+  p2pMaxSegmentSize: 256 * 1024 * 1024,
   p2pInactiveLoaderDestroyTimeoutMs: 30 * 1000,
   httpNotReceivingBytesTimeoutMs: 3000,
   httpFirstByteTimeoutMs: 10000,
