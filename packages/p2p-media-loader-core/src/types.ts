@@ -167,6 +167,7 @@ export type DynamicStreamProperties =
   | "simultaneousP2PDownloads"
   | "webRtcMaxMessageSize"
   | "p2pNotReceivingBytesTimeoutMs"
+  | "p2pMaxSegmentSize"
   | "p2pInactiveLoaderDestroyTimeoutMs"
   | "httpNotReceivingBytesTimeoutMs"
   | "httpFirstByteTimeoutMs"
@@ -484,6 +485,23 @@ export type StreamConfig = {
    * ```
    */
   p2pNotReceivingBytesTimeoutMs: number;
+
+  /**
+   * The largest segment, in bytes, that a peer may say it sends when the size
+   * is not yet known from the manifest's byte range or from HTTP. A peer that
+   * says more is closed, and the segment loads from another source. Without a
+   * bound, a peer could send bytes for as long as it liked, and the tab would
+   * hold them all until the segment was complete. This tab also does not
+   * upload a segment larger than the bound that has no byte range: a peer
+   * with the same bound would close it. Raise it for streams whose segments
+   * are larger.
+   *
+   * @default
+   * ```typescript
+   * p2pMaxSegmentSize: 256 * 1024 * 1024
+   * ```
+   */
+  p2pMaxSegmentSize: number;
 
   /**
    * The timeout duration (in milliseconds) before destroying the P2P loader if it remains inactive.

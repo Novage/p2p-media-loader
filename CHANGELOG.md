@@ -20,6 +20,11 @@ file records what changed and why. Releases before 4.0.0 are listed under
   that holds a peer's bytes is still checked with `validateP2PSegment`, which
   differs from 4.x. Without it, HTTP is trusted, as in 5.0.0. See
   [MIGRATION.md](MIGRATION.md).
+- **`p2pMaxSegmentSize`, the largest segment a peer may say it sends,** 256
+  MiB by default. It applies where the size is not yet known from a byte
+  range or from HTTP. A peer that gives a larger size is closed, and the
+  segment loads from another source. A stream whose segments are larger
+  shares them only once the option is raised.
 
 ### Removed
 
@@ -41,6 +46,24 @@ file records what changed and why. Releases before 4.0.0 are listed under
   whose last `S` repeats without end, is left out and plays without P2P. The
   ledger counts both (`ManifestParse:window-clamped`,
   `ManifestParse:representation-left-out`).
+- **A peer can no longer make the tab hold more than a bound.** Any peer in a
+  swarm could:
+  - send a text message, which the core read as an array length: ten bytes
+    made a 4 GB array, and the peer stayed connected to send more;
+  - start a command and never end it, while the core held every byte;
+  - give a negative or a very large segment size, and then send bytes for as
+    long as it liked, each chunk resetting `p2pNotReceivingBytesTimeoutMs`.
+
+  The core now closes such a peer: a text message, a command past 1 MiB, a
+  negative size, and a size past `p2pMaxSegmentSize` are protocol errors,
+  counted as `PeerClosed:protocol-violation`. A peer that holds a segment
+  past its own bound answers `SegmentAbsent` for it
+  (`SegmentAbsent:over-max-size`), so that peers with the same bound do not
+  close it. The bytes of a download that failed, such as a peer's that sent
+  some and stalled, are now kept as those of a paused download: while the
+  segment is in the queue, and for at most as many downloads as there are
+  slots. A VOD segment held them for good before. No message on the wire
+  changes.
 
 ## 5.0.0
 

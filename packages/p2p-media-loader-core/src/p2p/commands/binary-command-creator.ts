@@ -17,6 +17,15 @@ const startFrames = [commandFrameStart, commandDivFrameStart];
 const endFrames = [commandFrameEnd, commandDivFrameEnd];
 const commandFramesLength = commandFrameStart.length + commandFrameEnd.length;
 
+/**
+ * The most bytes a command a peer sends may join to. The largest real one, a
+ * `SegmentsAnnouncement`, takes about one byte for each segment, and each of
+ * its two arrays holds at most 255 groups of 256 IDs: some 65 KB each. Without
+ * a bound, a peer that starts a command and never ends it makes the receiver
+ * hold all it sends.
+ */
+const MAX_COMMAND_BYTES = 1024 * 1024;
+
 export function isCommandChunk(buffer: Uint8Array) {
   if (buffer.length < commandFramesLength) return false;
   const { length } = commandFrameStart;
@@ -46,8 +55,10 @@ function isLastCommandChunk(buffer: Uint8Array) {
 }
 
 class BinaryCommandJoiningError extends Error {
-  constructor(readonly type: "incomplete-joining" | "no-first-chunk") {
-    super();
+  constructor(
+    readonly type: "incomplete-joining" | "no-first-chunk" | "too-long",
+  ) {
+    super(`Command joining failed: ${type}`);
   }
 }
 
@@ -70,7 +81,11 @@ export class BinaryCommandChunksJoiner {
     if (this.#chunks.length && isFirstChunk) {
       throw new BinaryCommandJoiningError("incomplete-joining");
     }
-    this.#chunks.push(this.#unframeCommandChunk(chunk));
+    const unframed = this.#unframeCommandChunk(chunk);
+    if (this.#chunks.length + unframed.length > MAX_COMMAND_BYTES) {
+      throw new BinaryCommandJoiningError("too-long");
+    }
+    this.#chunks.push(unframed);
 
     if (!isLastCommandChunk(chunk)) return;
     this.#status = "completed";

@@ -82,7 +82,10 @@ function createChannel() {
   };
 }
 
-function setup(segments: SegmentWithStream[]) {
+function setup(
+  segments: SegmentWithStream[],
+  streamConfig: Partial<StreamConfig> = {},
+) {
   const stream = {
     runtimeId: "https://cdn.example/live/index.m3u8",
     type: "main",
@@ -104,7 +107,10 @@ function setup(segments: SegmentWithStream[]) {
     hasSegment: () => true,
     getSegmentData,
   } as unknown as SegmentStorage;
-  const config: StreamConfig = { ...Core.DEFAULT_STREAM_CONFIG };
+  const config: StreamConfig = {
+    ...Core.DEFAULT_STREAM_CONFIG,
+    ...streamConfig,
+  };
   const eventTarget = new EventTarget<CoreEventMap>();
   const requests = new RequestsContainer(
     () => {},
@@ -128,7 +134,7 @@ function setup(segments: SegmentWithStream[]) {
     trackerUrl: "wss://tracker.example/announce",
     close: () => undefined,
   });
-  return { loader, channel, getSegmentData };
+  return { loader, channel, getSegmentData, config };
 }
 
 describe("a peer asked for a segment the stream no longer has", () => {
@@ -186,4 +192,99 @@ describe("a peer asked for a segment the stream no longer has", () => {
     expect(counter("SegmentAbsent:not-in-stream")).toBe(before);
     loader.destroy();
   });
+});
+
+describe("a peer asked for a segment larger than its p2pMaxSegmentSize", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("window", globalThis);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["absent when it has no byte range", undefined, true],
+    [
+      "uploaded when its byte range gives its size",
+      { start: 0, end: 99 },
+      false,
+    ],
+  ])(
+    "says a segment larger than p2pMaxSegmentSize is %s",
+    async (_, byteRange, absent) => {
+      // A requester with the same bound would close this peer for the size
+      // it learns only from here.
+      const segment = {
+        runtimeId: "seg-41",
+        externalId: 41,
+        url: "https://cdn.example/live/41.ts",
+        byteRange,
+        startTime: 0,
+        endTime: 6,
+      } as SegmentWithStream;
+      const { loader, channel } = setup([segment], { p2pMaxSegmentSize: 99 });
+      const before = counter("SegmentAbsent:over-max-size");
+
+      channel.deliver({
+        c: Command.PeerCommandType.SegmentRequest,
+        i: 41,
+        r: 9,
+      });
+      await vi.advanceTimersByTimeAsync(0);
+
+      const answer = absent
+        ? Command.PeerCommandType.SegmentAbsent
+        : Command.PeerCommandType.SegmentData;
+      expect(channel.sent).toContainEqual(
+        expect.objectContaining({ c: answer, i: 41, r: 9 }),
+      );
+      expect(counter("SegmentAbsent:over-max-size")).toBe(
+        before + (absent ? 1 : 0),
+      );
+      loader.destroy();
+    },
+  );
+
+  it.each([
+    ["raised", 99, 1000, true],
+    ["lowered", 1000, 99, false],
+  ])(
+    "keeps the bound its connection was made with when the option is %s",
+    async (_, atConnect, later, absent) => {
+      // Each side of a connection keeps the bound it took when the
+      // connection was made: changed later, the requester's copy would not.
+      const segment = {
+        runtimeId: "seg-41",
+        externalId: 41,
+        url: "https://cdn.example/live/41.ts",
+        startTime: 0,
+        endTime: 6,
+      } as SegmentWithStream;
+      const { loader, channel, config } = setup([segment], {
+        p2pMaxSegmentSize: atConnect,
+      });
+      config.p2pMaxSegmentSize = later;
+      const before = counter("SegmentAbsent:over-max-size");
+
+      channel.deliver({
+        c: Command.PeerCommandType.SegmentRequest,
+        i: 41,
+        r: 9,
+      });
+      await vi.advanceTimersByTimeAsync(0);
+
+      const answer = absent
+        ? Command.PeerCommandType.SegmentAbsent
+        : Command.PeerCommandType.SegmentData;
+      expect(channel.sent).toContainEqual(
+        expect.objectContaining({ c: answer, i: 41, r: 9 }),
+      );
+      expect(counter("SegmentAbsent:over-max-size")).toBe(
+        before + (absent ? 1 : 0),
+      );
+      loader.destroy();
+    },
+  );
 });

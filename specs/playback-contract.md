@@ -168,8 +168,10 @@ paused player that asks for media wants its first frame.
   that release test 4 allows. A download stopped this way keeps its bytes while its segment
   is still in the queue: the next download of the segment, over HTTP or from
   a peer, goes on from them, so the stop is a pause and costs no origin
-  traffic. At most as many such paused downloads are kept as there are
-  download slots, nearest first. The player's requests are fetched at high
+  traffic. A download that failed with bytes in hand — a peer that sent some
+  and stalled — is kept in the same way. At most as many such downloads,
+  paused or failed, are kept as there are download slots, nearest first; a
+  failed one let go keeps its request and its failures, without the bytes. The player's requests are fetched at high
   fetch priority and prefetch at low, so the browser serves them first where
   it can: with the bandwidth on HTTP/2 and HTTP/3, also against the other
   stream's loader, and from its queue of requests for the host on any

@@ -12,6 +12,7 @@ export type PeerConfig = Pick<
   | "p2pErrorRetries"
   | "validateP2PSegment"
   | "validateHTTPSegment"
+  | "p2pMaxSegmentSize"
 > & { streamType: StreamType; infoHash: string };
 
 export type PeerProtocolEventHandlers = {
@@ -68,6 +69,11 @@ export class PeerProtocol {
 
   #onMessageReceived = (event: MessageEvent) => {
     try {
+      // The protocol sends only binary messages. A text one would be read
+      // below as an array length: "4000000000" makes a 4 GB array.
+      if (typeof event.data === "string") {
+        throw new Error("Text message on the data channel");
+      }
       // WebRTC data channel assumed to have binaryType = "arraybuffer"
       const data = new Uint8Array(event.data as ArrayBuffer);
       if (Command.isCommandChunk(data)) {
