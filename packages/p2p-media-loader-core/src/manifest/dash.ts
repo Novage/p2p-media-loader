@@ -71,8 +71,14 @@ export const dashManifestParser: ManifestParser = {
     // knows it: a numbered template's segments are computed for that moment.
     const now = context?.now ?? Date.now();
     const inherited = inheritAttributes(mpd, { manifestUri: url, NOW: now });
-    const representations = withBoundedSegmentCounts(
-      withNumberedTemplateTimes(inherited.representationInfo),
+    const periodEndOf = periodEnds(inherited.representationInfo);
+    // Period ends last: the window clamp skips a template with `@endNumber`.
+    const representations = withPeriodEnds(
+      withBoundedSegmentCounts(
+        withNumberedTemplateTimes(inherited.representationInfo),
+        now,
+      ),
+      periodEndOf,
       now,
     );
     // mpd-parser makes nothing at all, not even empty lists, of an MPD with
@@ -87,7 +93,6 @@ export const dashManifestParser: ManifestParser = {
       : { playlists: [], mediaGroups: {} };
     const { isLive, channelsByRepresentation, trickModeRepresentations } =
       readMpd(mpd);
-    const periodEndOf = periodEnds(inherited.representationInfo);
     const isTrickMode = (playlist: MpdPlaylist) =>
       playlist.attributes.NAME !== undefined &&
       trickModeRepresentations.has(playlist.attributes.NAME);
@@ -215,6 +220,50 @@ function withNumberedTemplateTimes(
       segmentInfo: {
         ...info.segmentInfo,
         template: { ...template, presentationTimeOffset: 0 },
+      },
+    };
+  });
+}
+
+/**
+ * The Representations, each live numbered template of a period that has ended
+ * given an end where the period ends. mpd-parser lists a live period's
+ * segments up to the present, past the next period's start, and the core then
+ * drops those past the period's end: on livesim2's `periods_60` with a 1 h
+ * window, 61 periods made it list 32 times the segments kept, at every
+ * refresh. `@endNumber`, as mpd-parser reads it, is a count from the period
+ * start. Only once the period's last segment has ended by its nominal
+ * duration, which is when mpd-parser itself would list it, so that no segment
+ * is listed sooner than before.
+ */
+function withPeriodEnds(
+  representations: readonly MpdRepresentationInfo[],
+  periodEndOf: (periodStart: number) => number | undefined,
+  now: number,
+): MpdRepresentationInfo[] {
+  return representations.map((info) => {
+    const { template, segmentTimeline } = info.segmentInfo;
+    const { type, periodStart = 0 } = info.attributes;
+    if (
+      type !== "dynamic" ||
+      !template?.duration ||
+      segmentTimeline ||
+      endNumberOf(template.endNumber) !== undefined
+    ) {
+      return info;
+    }
+    const end = periodEndOf(periodStart);
+    if (end === undefined) return info;
+    const segment = template.duration / (template.timescale ?? 1);
+    const count = Math.ceil((end - periodStart) / segment);
+    if (count * segment > secondsSincePeriodStart(info.attributes, now)) {
+      return info;
+    }
+    return {
+      ...info,
+      segmentInfo: {
+        ...info.segmentInfo,
+        template: { ...template, endNumber: String(count) },
       },
     };
   });
@@ -766,14 +815,15 @@ function toStream(
     : { kind: "manifest" };
 
   // Each segment is clipped to its period. mpd-parser lists a live period's
-  // numbered segments up to the present, past the period's end, and gives
-  // the last one inside it its full template duration; and a period's first
-  // segment may start before the period (`S@t` below
-  // `presentationTimeOffset`). Outside its period a segment overlaps the
-  // neighbouring period's segments and would take their IDs where one
-  // Representation spans both, and only its true length inside the period
-  // decides whether it has an ID of its own. A segment wholly outside is not
-  // media of the stream, and is left out. See specs/segment-identity.md.
+  // numbered segments up to the present, past the period's end, until
+  // `withPeriodEnds` ends them, and gives the last one inside it its full
+  // template duration; and a period's first segment may start before the
+  // period (`S@t` below `presentationTimeOffset`). Outside its period a
+  // segment overlaps the neighbouring period's segments and would take their
+  // IDs where one Representation spans both, and only its true length inside
+  // the period decides whether it has an ID of its own. A segment wholly
+  // outside is not media of the stream, and is left out. See
+  // specs/segment-identity.md.
   const segments: ParsedSegment[] = [];
   for (const s of playlist.segments) {
     // mpd-parser gives the whole file of a `SegmentBase` stream with no index

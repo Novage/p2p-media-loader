@@ -136,9 +136,8 @@ describe("dashManifestParser", () => {
 
   it("keeps presentation time global across live periods whose offset is their own start", () => {
     // livesim2's periods_60, 700 s in: segments 64 and 65 of the first period
-    // and 66 to 69 of the second. mpd-parser lists a live period up to the
-    // present, past the next one's start, so 66 to 69 also come under the
-    // first period — with the same URLs, and now the same times.
+    // and 66 to 69 of the second. A segment that comes under both periods,
+    // with the same URL, is to have the same time.
     const parsed = dashManifestParser.parse(DASH_PERIODS_LIVE, URL, {
       now: DASH_LIVE_START + 700_000,
     });
