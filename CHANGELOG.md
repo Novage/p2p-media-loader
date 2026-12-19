@@ -83,6 +83,14 @@ file records what changed and why. Releases before 4.0.0 are listed under
   minute, and a player placed by it, as the dash.js adapter places dash.js,
   ran a few seconds behind live. The window now runs from the earliest
   period, and the delay stays at 58 s.
+- **A live DASH MPD with many periods no longer fills the thread that
+  parses it.** mpd-parser lists each live period up to the present, past the
+  next period's start, and the core dropped what lay past the period's end.
+  On livesim2's `periods_60` with a 1 h window, 61 periods made mpd-parser
+  list 115,288 segments to keep 3,600, at every 2 s refresh: 267 ms in Node,
+  and about 94 % of one core in the Android engine. Once a period's last
+  segment has ended, mpd-parser now gets its segment count, and the same MPD
+  parses in 13 ms. The segments listed do not change.
 
 ## 5.0.0
 

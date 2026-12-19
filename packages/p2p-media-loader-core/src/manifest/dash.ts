@@ -71,8 +71,13 @@ export const dashManifestParser: ManifestParser = {
     // knows it: a numbered template's segments are computed for that moment.
     const now = context?.now ?? Date.now();
     const inherited = inheritAttributes(mpd, { manifestUri: url, NOW: now });
-    const representations = withBoundedSegmentCounts(
-      withNumberedTemplateTimes(inherited.representationInfo),
+    const periodEndOf = periodEnds(inherited.representationInfo);
+    const representations = withPeriodEnds(
+      withBoundedSegmentCounts(
+        withNumberedTemplateTimes(inherited.representationInfo),
+        now,
+      ),
+      periodEndOf,
       now,
     );
     // mpd-parser makes nothing at all, not even empty lists, of an MPD with
@@ -87,7 +92,6 @@ export const dashManifestParser: ManifestParser = {
       : { playlists: [], mediaGroups: {} };
     const { isLive, channelsByRepresentation, trickModeRepresentations } =
       readMpd(mpd);
-    const periodEndOf = periodEnds(inherited.representationInfo);
     const isTrickMode = (playlist: MpdPlaylist) =>
       playlist.attributes.NAME !== undefined &&
       trickModeRepresentations.has(playlist.attributes.NAME);
@@ -215,6 +219,50 @@ function withNumberedTemplateTimes(
       segmentInfo: {
         ...info.segmentInfo,
         template: { ...template, presentationTimeOffset: 0 },
+      },
+    };
+  });
+}
+
+/**
+ * The Representations, each live numbered template of a period that has ended
+ * given an end where the period ends. mpd-parser lists a live period's
+ * segments up to the present, past the next period's start, and the core then
+ * drops those past the period's end: on livesim2's `periods_60` with a 1 h
+ * window, 61 periods made it list 32 times the segments kept, at every
+ * refresh. `@endNumber`, as mpd-parser reads it, is a count from the period
+ * start. Only once the period's last segment has ended by its nominal
+ * duration, which is when mpd-parser itself would list it, so that no segment
+ * is listed sooner than before.
+ */
+function withPeriodEnds(
+  representations: readonly MpdRepresentationInfo[],
+  periodEndOf: (periodStart: number) => number | undefined,
+  now: number,
+): MpdRepresentationInfo[] {
+  return representations.map((info) => {
+    const { template, segmentTimeline } = info.segmentInfo;
+    const { type, periodStart = 0 } = info.attributes;
+    const end = periodEndOf(periodStart);
+    if (
+      type !== "dynamic" ||
+      !template?.duration ||
+      segmentTimeline ||
+      endNumberOf(template.endNumber) !== undefined ||
+      end === undefined
+    ) {
+      return info;
+    }
+    const segment = template.duration / (template.timescale ?? 1);
+    const count = Math.ceil((end - periodStart) / segment);
+    if (count * segment > secondsSincePeriodStart(info.attributes, now)) {
+      return info;
+    }
+    return {
+      ...info,
+      segmentInfo: {
+        ...info.segmentInfo,
+        template: { ...template, endNumber: String(count) },
       },
     };
   });

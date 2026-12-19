@@ -475,6 +475,11 @@ the previous period's segments fall behind the position as any other.
 next one, so a segment near a period change comes under both periods, with
 one URL. With the offset taken out, both entries carry the same time and the
 same `externalId`, and the registry, which finds a segment by URL, holds one.
+Once a period's last segment has ended, the parser gives `mpd-parser` the
+period's segment count as `@endNumber`, which it reads as a count from the
+period start, so it lists that period only up to its end. Without it, a live
+MPD with a new period every minute and a 1 h window had every period listed up
+to the present: 32 times the segments the registry holds, at every refresh.
 
 ### Where a `SegmentBase` subsegment sits on that timeline
 
