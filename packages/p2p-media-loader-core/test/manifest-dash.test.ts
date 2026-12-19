@@ -171,6 +171,18 @@ describe("dashManifestParser", () => {
     expect(ids).toEqual([6400, 6500, 6600, 6700, 6800, 6900]);
   });
 
+  it("declares the window of a live Representation from the earliest of its periods", () => {
+    // 5 s and 40 s after the second period began, the list still reaches
+    // back into the first: the window is the MPD's 60 s, not the time since
+    // the latest period began.
+    for (const seconds of [665, 700]) {
+      const [video] = dashManifestParser.parse(DASH_PERIODS_LIVE, URL, {
+        now: DASH_LIVE_START + seconds * 1000,
+      }).streams;
+      expect(video.declaredWindow).toBe(60);
+    }
+  });
+
   it("still takes a SegmentTimeline's presentationTimeOffset off its media time", () => {
     const [video] = dashManifestParser.parse(
       DASH_SEGMENT_TIMELINE_OFFSET,

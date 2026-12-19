@@ -385,7 +385,10 @@ another, and the placement sized from it 48 s or 56 s — different on two peers
 and different on one peer after a pause. Its `window` is the one the MPD
 declares, `timeShiftBufferDepth`, or the time since its period began where that
 is shorter; the parser reports it as `declaredWindow`, and `liveDelayFor` uses
-it.
+it. A Representation that spans periods, as in a live stream with a new period
+every minute, is listed from the earliest of them where mpd-parser merges them
+into one list (with the same `BaseURL` and language), and its window runs from
+there too.
 
 A pause or a stall leaves the playhead where it was while the window moves on,
 and the player's buffer, which ends a fixed distance ahead of the playhead,

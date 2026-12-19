@@ -18,6 +18,28 @@ The tests themselves are in
   fixed: the count would have to be given to mpd-parser in place of the
   `r="-1"`. Found while fixing #583
   (`test/dash-segment-cap.test.ts`).
+- **mpd-parser lists a DASH early available Period as if it began at the
+  availability start.** A live Period with no `@start`, after a Period with
+  no `@duration`, has no start that mpd-parser can compute; its own code
+  says the case is not supported, and it lists the Period from
+  `availabilityStartTime`, with segments placed and numbered there. The
+  Representation's list then reaches back to those segments, and its
+  `declaredWindow` with it, up to the whole `timeShiftBufferDepth`. Not
+  fixed: such a Period would have to be left out before mpd-parser lists it.
+  A first live Period with no `@start` reads the same way (as 0) and is
+  listed correctly. Found in the review of the multi-period window fix.
+- **A DASH Representation whose periods each have their own `BaseURL` keeps
+  only its latest period's list, with the window of its earliest.**
+  mpd-parser merges a Representation's periods into one list only where the
+  resolved `BaseURL` and the language are the same; otherwise it makes a list
+  for each, all under the same id. The core keys a stream by that id, so the
+  registry keeps one of them, and the segments of the others load over HTTP,
+  each a registry miss. `declaredWindow` runs from the earliest period of the
+  id, so the player is placed in a period the kept list does not hold. Not
+  fixed: the window and the stream key would have to come from mpd-parser's
+  merged lists (`timelineStarts`), not from the Representations it reads; a
+  merge key copied from mpd-parser broke several MPD-level `BaseURL`s (CDN
+  redundancy), whose lists each span every period.
 
 - **The HLS.js engine writes its live delay over one written from outside at
   runtime.** An integrator who sets `hls.targetLatency` or
