@@ -75,6 +75,14 @@ file records what changed and why. Releases before 4.0.0 are listed under
   and counts each such announcement (`SegmentsAnnouncement:groups-limited`).
   The other segments it stored are not offered. Fixes #588; #589 tracks a
   protocol that announces them all.
+- **A live DASH stream with a new period every minute is placed a full window
+  behind live.** The core measured the window of a Representation that spans
+  periods from the start of the latest period, not of the earliest it lists.
+  On livesim2's `periods_60` (a 60 s window, 2 s segments), `liveDelayFor`
+  fell to about 4 s at each new period and climbed back to 58 s over the
+  minute, and a player placed by it, as the dash.js adapter places dash.js,
+  ran a few seconds behind live. The window now runs from the earliest
+  period, and the delay stays at 58 s.
 
 ## 5.0.0
 

@@ -441,7 +441,7 @@ function segmentLocations(playlists: MpdPlaylist[]): SegmentLocation[] {
  * its period began where that is shorter — a channel that started less than a
  * window ago — in seconds. With no `timeShiftBufferDepth` the window is the
  * whole period so far, as mpd-parser lists it. Where a Representation spans
- * periods, the latest period's start is the one the window runs from.
+ * periods, the window runs from the earliest of them, as its list does.
  */
 function declaredWindows(
   representations: readonly MpdRepresentationInfo[],
@@ -467,8 +467,7 @@ function declaredWindows(
       sincePeriodStart,
     );
     if (!(window > 0)) continue;
-    const latest = windows.get(id);
-    windows.set(id, latest === undefined ? window : Math.min(latest, window));
+    windows.set(id, Math.max(windows.get(id) ?? 0, window));
   }
   return windows;
 }
