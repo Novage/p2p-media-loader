@@ -1,5 +1,5 @@
 import "mediaelement";
-import "mediaelement/build/mediaelementplayer.min.css";
+import "mediaelement/build/mediaelementplayer.css";
 import { useEffect, useRef } from "react";
 import { DashJsP2PEngine } from "p2p-media-loader-dashjs";
 import { PlayerProps } from "../../../types";
