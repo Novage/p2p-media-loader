@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use when preparing a release or a pre-release of the packages — the order of the checks and the release tests, the documents to review, the peer-protocol version, the pull request description, and how a tag publishes to npm.
+description: Use when preparing a release or a pre-release of the packages — the order of the checks and the release tests, the documents to review, the peer-protocol version, the package version and the API documentation links, the pull request description, how a tag publishes to npm, and the API documentation published after the release.
 ---
 
 # Release
@@ -51,7 +51,31 @@ differ from that release's (AGENTS.md, "The peer protocol is a contract").
 Between releases a derivation may still change under one version; once a
 version has shipped, it is closed.
 
-## 5. The pull request description
+## 5. The version in the repository
+
+The release branch sets the version that the tag will have. For a release
+`X.Y.Z` (not a pre-release):
+
+- `"version": "X.Y.Z"` in each `packages/*/package.json`, the demo's too.
+- `PACKAGE_VERSION` in `packages/p2p-media-loader-core/src/utils/version.ts`.
+  It makes the start of each peer ID that the tracker sees (`-PM0501-` for
+  5.1.0). The `-PM0500-` peer IDs in the tests are fixtures of a remote peer;
+  do not change them.
+- For a major or a minor release, the links to the API documentation:
+  `docs/vX.Y` in place of the last one, in [README.md](../../../README.md) and
+  [FAQ.md](../../../FAQ.md). Find them with `git grep -n "docs/v"`. A link
+  points to a page that is published only after the release (step 8). A patch
+  release keeps the links.
+
+Do not change a mention of an earlier version that tells its history: the
+entries of CHANGELOG.md and MIGRATION.md, the specs, the proposals and the
+test comments.
+
+The publish workflow writes the tag's version into the packages again
+(`scripts/update-versions.js`); the repository keeps the same value, so that
+`main` and npm agree.
+
+## 6. The pull request description
 
 The release branch's pull request has a description that summarizes the
 release and points to CHANGELOG.md, MIGRATION.md, the specs and
@@ -64,7 +88,7 @@ file is right.
 - The "Verification" section says which release tests ran, on which code,
   and what has not run since.
 
-## 6. Publishing
+## 7. Publishing
 
 A tag pushed to GitHub publishes the packages to npm:
 `.github/workflows/npm-publish.yml` runs on `vX.Y.Z` and on `vX.Y.Z-<pre>`,
@@ -75,3 +99,19 @@ by its identifier (`alpha` for `-alpha.4`); a release under `latest`.
 
 Tagging and pushing publish the packages for everyone: an agent does it only
 when the person asks for that release.
+
+## 8. After the release: the API documentation
+
+A major or a minor release publishes its API documentation, right after the
+tag, at `https://novage.github.io/p2p-media-loader/docs/vX.Y/`, which the
+links of step 5 point to. A patch release does not.
+
+1. On the release commit, run `pnpm typedoc`. It writes the documentation to
+   `./docs`, which git ignores.
+2. In a worktree of the `gh-pages` branch, copy `./docs` to `docs/vX.Y/`, and
+   point the `docs/latest` symbolic link at `vX.Y`.
+3. Commit as "vX.Y documentation" and push `gh-pages`.
+4. Open both links of step 5 and check that they load.
+
+Pushing `gh-pages` publishes the site: an agent does it only when the person
+asks for it.

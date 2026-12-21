@@ -1,6 +1,6 @@
 {
   "name": "p2p-media-loader-videojs",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "P2P Media Loader Video.js integration",
   "license": "Apache-2.0",
   "author": "Novage",

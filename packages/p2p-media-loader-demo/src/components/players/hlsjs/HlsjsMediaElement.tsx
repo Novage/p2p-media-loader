@@ -1,5 +1,5 @@
 import "mediaelement";
-import "mediaelement/build/mediaelementplayer.min.css";
+import "mediaelement/build/mediaelementplayer.css";
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
 import { HlsJsP2PEngine, HlsWithP2PInstance } from "p2p-media-loader-hlsjs";

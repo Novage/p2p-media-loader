@@ -1,6 +1,6 @@
 {
   "name": "p2p-media-loader-shaka",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "P2P Media Loader Shaka Player integration",
   "license": "Apache-2.0",
   "author": "Novage",
@@ -58,7 +58,7 @@
     "p2p-media-loader-core": "workspace:*"
   },
   "devDependencies": {
-    "shaka-player": "^5.3.7",
+    "shaka-player": "^5.3.9",
     "vitest": "^5.1.2"
   }
 }
