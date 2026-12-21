@@ -102,9 +102,12 @@ when the person asks for that release.
 
 ## 8. After the release: the API documentation
 
-A major or a minor release publishes its API documentation, right after the
-tag, at `https://novage.github.io/p2p-media-loader/docs/vX.Y/`, which the
-links of step 5 point to. A patch release does not.
+A major or a minor release must publish its API documentation, right after
+the tag, at `https://novage.github.io/p2p-media-loader/docs/vX.Y/`, which the
+links of step 5 point to. A patch release usually does not publish it again:
+its API is that of its minor version, and the links stay. If a patch release
+changes what the API documentation says, ask the person whether to publish it
+again into the same `docs/vX.Y/`.
 
 1. On the release commit, run `pnpm typedoc`. It writes the documentation to
    `./docs`, which git ignores.
