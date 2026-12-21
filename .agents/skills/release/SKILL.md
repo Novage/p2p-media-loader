@@ -102,16 +102,25 @@ when the person asks for that release.
 
 ## 8. After the release: the API documentation
 
-A major or a minor release publishes its API documentation, right after the
-tag, at `https://novage.github.io/p2p-media-loader/docs/vX.Y/`, which the
-links of step 5 point to. A patch release does not.
+A major or a minor release must publish its API documentation, right after
+the tag, at `https://novage.github.io/p2p-media-loader/docs/vX.Y/`, which the
+links of step 5 point to. A patch release usually does not publish it again:
+its API is that of its minor version, and the links stay. If a patch release
+changes what the API documentation says, ask the person whether to publish it
+again into the same `docs/vX.Y/`.
 
 1. On the release commit, run `pnpm typedoc`. It writes the documentation to
    `./docs`, which git ignores.
 2. In a worktree of the `gh-pages` branch, copy `./docs` to `docs/vX.Y/`, and
    point the `docs/latest` symbolic link at `vX.Y`.
 3. Commit as "vX.Y documentation" and push `gh-pages`.
-4. Open both links of step 5 and check that they load.
+4. The push starts the workflow "Deploy static content to Pages". Find its
+   run with `gh run list --branch gh-pages`. Its deploy job can fail with "No
+   artifacts named github-pages were found"; it failed so for v5.0 and v5.1,
+   and passed when run again. If it fails, read the log, and for this error
+   run it again with `gh run rerun <run-id>`.
+5. When the run passes, open both links of step 5 and `docs/latest/`, and
+   check that they load. Until the run passes, the new pages give 404.
 
 Pushing `gh-pages` publishes the site: an agent does it only when the person
 asks for it.
