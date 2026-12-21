@@ -58,7 +58,7 @@ The release branch sets the version that the tag will have. For a release
 
 - `"version": "X.Y.Z"` in each `packages/*/package.json`, the demo's too.
 - `PACKAGE_VERSION` in `packages/p2p-media-loader-core/src/utils/version.ts`.
-  It makes the start of each peer ID that the tracker sees (`-PM0510-` for
+  It makes the start of each peer ID that the tracker sees (`-PM0501-` for
   5.1.0). The `-PM0500-` peer IDs in the tests are fixtures of a remote peer;
   do not change them.
 - For a major or a minor release, the links to the API documentation:
