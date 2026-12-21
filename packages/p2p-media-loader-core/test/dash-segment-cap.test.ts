@@ -234,6 +234,53 @@ describe("DASH Representations that would list too many segments", () => {
     expect(counter("ManifestParse:representation-left-out")).toBe(leftOut + 1);
   });
 
+  it("counts a static period by its own duration", () => {
+    // No presentation duration: the period's own is the one mpd-parser
+    // lists by.
+    const at = (duration: string) =>
+      dashManifestParser.parse(
+        mpd("static", "", template()).replace(
+          'start="PT0S"',
+          `start="PT0S" duration="${duration}"`,
+        ),
+        URL,
+      ).streams;
+    expect(at("PT200000S")[0].segments).toHaveLength(100_000);
+    expect(at("PT200002S")).toEqual([]);
+  });
+
+  it("counts a live template from its own period's start", () => {
+    // The period began an hour ago, three days after the availability start:
+    // 1,800 segments, not three days of them, so nothing is clamped.
+    const clamped = counter("ManifestParse:window-clamped");
+    const [stream] = dashManifestParser.parse(
+      mpd(
+        "dynamic",
+        `availabilityStartTime="${START_ISO}" minimumUpdatePeriod="PT2S"`,
+        template(),
+      ).replace('start="PT0S"', `start="PT${3 * DAY - 3600}S"`),
+      URL,
+      { now: START + 3 * DAY * 1000 },
+    ).streams;
+    expect(stream.segments).toHaveLength(1800);
+    expect(counter("ManifestParse:window-clamped")).toBe(clamped);
+  });
+
+  it("counts a live $Number$ timeline up to the next update, as mpd-parser repeats it", () => {
+    // 199,998 s in, with a 4 s update period: mpd-parser repeats the open S
+    // to 200,002 s, 100,001 segments, one past the cap.
+    const parsed = dashManifestParser.parse(
+      mpd(
+        "dynamic",
+        `availabilityStartTime="${START_ISO}" minimumUpdatePeriod="PT4S"`,
+        timeline("v-$Number$.m4s"),
+      ),
+      URL,
+      { now: START + 199_998_000 },
+    );
+    expect(parsed.streams).toEqual([]);
+  });
+
   it("lists nothing for a live $Time$ timeline whose last S has r=-1, as mpd-parser does", () => {
     // mpd-parser repeats such an S to the presentation's duration, which a
     // live MPD does not give: it lists none of it (see KNOWN-ISSUES.md).
