@@ -303,6 +303,10 @@ protocol.
 | HLS      | Media sequence number: the playlist's `EXT-X-MEDIA-SEQUENCE` plus the segment's index within that playlist |
 | DASH     | Presentation time in 100 ms units, rounded: `Math.round(presentationTime * 10)`                            |
 
+The index of an HLS segment counts the segments that a delta update skips
+(`EXT-X-SKIP`), so a peer that reads delta updates derives the same IDs as one
+that reads whole playlists.
+
 Neither depends on when a peer joined, what its player buffered, or how far into
 the stream it started — two peers watching the same live stream from different
 points derive the same `externalId` for the same segment.

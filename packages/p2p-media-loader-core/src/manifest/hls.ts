@@ -28,6 +28,8 @@ import {
   resolveUrl,
 } from "./url-key.js";
 
+type M3u8Map = NonNullable<M3u8Segment["map"]>;
+
 /**
  * HLS tokenizer over m3u8-parser. Produces `ParsedManifest`; interprets
  * nothing. Two things are added on top of the library from the master's text:
@@ -235,6 +237,21 @@ function markersOf(s: M3u8Segment): HlsSegmentMarkers | undefined {
 function mediaStream(manifest: M3u8Manifest, url: string): ParsedStream {
   const mediaSequence = manifest.mediaSequence ?? 0;
   const parsedSegments = manifest.segments ?? [];
+  // A delta update keeps the media sequence of the whole playlist, and says
+  // how many segments it leaves out before the first one it lists.
+  const skippedSegments = manifest.skip?.skippedSegments;
+  const firstSequence = mediaSequence + (skippedSegments ?? 0);
+
+  // The parser hands every segment a map applies to the same object, so each
+  // is resolved once rather than once per segment.
+  const maps = new Map<M3u8Map, ParsedInitSegment>();
+  for (const { map } of parsedSegments) {
+    if (!map || maps.has(map)) continue;
+    maps.set(map, {
+      url: resolveUrl(map.uri, url),
+      byteRange: byteRangeFromOffsetLength(map.byterange),
+    });
+  }
 
   // Partial segments and preload hints are present on the parse but are never
   // emitted: nothing at the live edge is shareable.
@@ -242,22 +259,11 @@ function mediaStream(manifest: M3u8Manifest, url: string): ParsedStream {
     url: resolveUrl(s.uri, url),
     byteRange: byteRangeFromOffsetLength(s.byterange),
     duration: s.duration,
-    sequence: mediaSequence + index,
+    sequence: firstSequence + index,
     programDateTime: s.programDateTime,
     hls: markersOf(s),
+    initSegment: s.map && maps.get(s.map),
   }));
-
-  // The parser hands every segment a map applies to the same object, so each
-  // is resolved once rather than once per segment.
-  const maps = new Set(parsedSegments.map((s) => s.map));
-  const initSegments: ParsedInitSegment[] = [];
-  for (const map of maps) {
-    if (!map) continue;
-    initSegments.push({
-      url: resolveUrl(map.uri, url),
-      byteRange: byteRangeFromOffsetLength(map.byterange),
-    });
-  }
 
   return {
     key: url,
@@ -266,7 +272,8 @@ function mediaStream(manifest: M3u8Manifest, url: string): ParsedStream {
     type: "main",
     properties: { bitrate: 0 },
     segments,
-    initSegments: distinctInitSegments(initSegments),
+    skippedSegments,
+    initSegments: distinctInitSegments(Array.from(maps.values())),
     indexSource: { kind: "manifest" },
     // The sole reliable live signal is EXT-X-ENDLIST; PLAYLIST-TYPE is
     // optional and its absence proves nothing.

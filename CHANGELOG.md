@@ -4,6 +4,25 @@ Upgrade steps for each major version live in [MIGRATION.md](MIGRATION.md); this
 file records what changed and why. Releases before 4.0.0 are listed under
 [GitHub releases](https://github.com/Novage/p2p-media-loader/releases).
 
+## 5.1.1
+
+### Fixed
+
+- **HLS delta updates no longer give segments wrong IDs.** HLS.js and Shaka ask
+  for a delta update (`_HLS_skip`) wherever the server offers one
+  (`CAN-SKIP-UNTIL`), also with low-latency mode off. The core did not read
+  how many segments the update leaves out (`EXT-X-SKIP`), so it gave each
+  listed segment the ID of an older one, and peers could send each other
+  wrong segments. It also dropped the skipped segments, which then loaded
+  without P2P, and reported a live window that was too short. It now numbers
+  the segments as in the whole playlist and keeps the skipped ones it knows.
+  Peers on an older 5.x version still give wrong IDs on such a stream, so
+  update every viewer of one together.
+- **Variants that only the query tells apart keep P2P** when the player adds
+  HLS delivery directives (`_HLS_msn`, `_HLS_part`, `_HLS_skip`) to a playlist
+  refresh. Such a refresh became a stream of its own, and the variant's own
+  stream stopped updating. A `swarmId` function now gets a URL without them.
+
 ## 5.1.0
 
 ### Added

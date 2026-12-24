@@ -50,6 +50,8 @@ export type ParsedSegment = {
   readonly presentationTime?: number;
   /** HLS: the tags before the segment that can mark an ad break. */
   readonly hls?: HlsSegmentMarkers;
+  /** HLS: the `EXT-X-MAP` that applies to the segment, where the playlist gives one. */
+  readonly initSegment?: ParsedInitSegment;
   /** DASH: the period the segment belongs to. */
   readonly dash?: DashSegmentMarkers;
 };
@@ -137,6 +139,12 @@ export type ParsedStream = {
    * stream; an MPD carries both.
    */
   readonly segments?: readonly ParsedSegment[];
+  /**
+   * HLS: how many segments a delta update (`EXT-X-SKIP`) leaves out before
+   * the first one it lists. The registry keeps the ones it holds. Absent for
+   * a whole playlist.
+   */
+  readonly skippedSegments?: number;
   /**
    * Every initialization segment this manifest lists for the stream. A
    * playlist carries more than one where its media changes mid-stream: an

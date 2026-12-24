@@ -10,6 +10,13 @@ The tests themselves are in
 
 ## Open
 
+- **A request for a subtitle segment that an HLS delta update skipped counts
+  as a registry miss.** The registry keeps the segments of a subtitle playlist
+  only to recognise a request for one, as a set that each parse replaces, and
+  without sequence numbers. A delta update therefore drops the ones it skips.
+  The request loads over HTTP, as every subtitle segment does; only the
+  counter and the log are wrong. Not fixed: the set would have to keep
+  sequence numbers, to know which skipped segments are still in the window.
 - **A live DASH `SegmentTimeline` addressed by `$Time$` whose last `S` has
   `r="-1"` lists none of that `S`.** mpd-parser repeats such an `S` up to the
   presentation's duration, which a live MPD does not give, so it lists none

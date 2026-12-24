@@ -35,6 +35,24 @@ export function resolveUrl(uri: string, baseUrl: string): string {
  * from it would no longer match the key built from the manifest.
  */
 export function normalizeUrl(url: string): string {
+  return withoutParams(url, (name) => PER_REQUEST_QUERY_PARAMS.has(name));
+}
+
+/**
+ * A playlist URL without its HLS delivery directives (`_HLS_msn`, `_HLS_part`,
+ * `_HLS_skip`). A player adds them to a refresh to say which version of the
+ * playlist it wants, so they are no part of the playlist's name. HLS reserves
+ * every query parameter that starts with `_HLS_`.
+ */
+export function stripDeliveryDirectives(url: string): string {
+  return withoutParams(url, (name) => name.startsWith("_HLS_"));
+}
+
+/** The URL without the parameters `isRemoved` picks; the rest is untouched. */
+function withoutParams(
+  url: string,
+  isRemoved: (name: string) => boolean,
+): string {
   const query = url.indexOf("?");
   if (query === -1) return url;
 
@@ -42,7 +60,7 @@ export function normalizeUrl(url: string): string {
   const kept = params.filter((param) => {
     const equals = param.indexOf("=");
     const name = equals === -1 ? param : param.slice(0, equals);
-    return !PER_REQUEST_QUERY_PARAMS.has(name);
+    return !isRemoved(name);
   });
   if (kept.length === params.length) return url;
 

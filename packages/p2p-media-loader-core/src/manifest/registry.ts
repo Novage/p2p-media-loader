@@ -7,6 +7,7 @@ import type {
   StreamType,
 } from "../types.js";
 import type {
+  ParsedInitSegment,
   ParsedManifest,
   ParsedSegment,
   ParsedStream,
@@ -14,6 +15,7 @@ import type {
   SegmentLocation,
 } from "./types.js";
 import {
+  distinctInitSegments,
   fileOfSegmentKey,
   normalizeUrl,
   rangeCovers,
@@ -47,6 +49,11 @@ type RegistrySegment = {
    * HTTP.
    */
   readonly shared: boolean;
+  /**
+   * HLS: the initialization segment that applies to it. A delta update that
+   * leaves the segment out leaves its `EXT-X-MAP` out too.
+   */
+  readonly initSegment?: ParsedInitSegment;
 };
 
 export type RegistryStream = {
@@ -92,7 +99,8 @@ export type RegistryStream = {
   readonly segments: ReadonlyMap<string, RegistrySegment>;
 };
 
-type MutableStream = Omit<RegistryStream, "segments"> & {
+type MutableStream = Omit<RegistryStream, "segments" | "initSegments"> & {
+  initSegments: RegistryStream["initSegments"];
   segments: Map<string, RegistrySegment>;
   /** HLS without PDT: start time of every sequence number laid out so far. */
   timeline: Map<number, number>;
@@ -267,7 +275,12 @@ export class ManifestRegistry {
       }
 
       updates.push(
-        this.applySegments(stream, parsed.segments, manifest.protocol),
+        this.applySegments(
+          stream,
+          parsed.segments,
+          manifest.protocol,
+          parsed.skippedSegments,
+        ),
       );
     }
 
@@ -547,8 +560,20 @@ export class ManifestRegistry {
     stream: MutableStream,
     segments: readonly ParsedSegment[] = [],
     protocol: ParsedManifest["protocol"],
+    skippedSegments = 0,
   ): RegistryUpdate {
     const next = new Map<string, RegistrySegment>();
+    // The `EXT-X-MAP` in effect: a delta update lists segments that one it
+    // skipped applies to.
+    let initSegment: ParsedInitSegment | undefined;
+    if (skippedSegments > 0 && segments.length) {
+      initSegment = this.keepSkipped(
+        stream,
+        segments[0].sequence,
+        skippedSegments,
+        next,
+      );
+    }
     const unshared = new Set<string>();
     const times = this.layoutTimeline(stream, segments, protocol);
 
@@ -563,6 +588,7 @@ export class ManifestRegistry {
         return;
       }
       if (unshared.has(key)) return;
+      initSegment = s.initSegment ?? initSegment;
       const startTime = times[i];
       const endTime = startTime + s.duration;
       // A key listed twice is shared only if no listing keeps it off P2P;
@@ -578,8 +604,16 @@ export class ManifestRegistry {
         startTime,
         endTime,
         shared: passes && !listedOff,
+        initSegment,
       });
     });
+    if (skippedSegments > 0) {
+      stream.initSegments = distinctInitSegments(
+        Array.from(next.values(), (s) => s.initSegment).filter(
+          (s): s is ParsedInitSegment => s !== undefined,
+        ),
+      );
+    }
 
     // Every segment of a stream has an ID of its own: the store and the
     // peers know a segment by it, so a repeat is a defect in how IDs are
@@ -603,19 +637,49 @@ export class ManifestRegistry {
     let added = 0;
     let removed = 0;
     for (const key of stream.segments.keys()) {
-      if (!next.has(key)) {
-        stream.segments.delete(key);
-        removed++;
-      }
+      if (!next.has(key)) removed++;
     }
-    for (const [key, segment] of next) {
+    for (const key of next.keys()) {
       if (!stream.segments.has(key)) added++;
-      stream.segments.set(key, segment);
     }
+    // Filled anew, so the segments are in the playlist's order also where a
+    // new one goes before one already held.
+    stream.segments.clear();
+    for (const [key, segment] of next) stream.segments.set(key, segment);
     // Like the segment list, the parse that lists them says them afresh.
     stream.unshared = unshared;
 
     return { ...describe(stream), added, removed };
+  }
+
+  /**
+   * Puts into `next` the segments a delta update skips and the stream holds,
+   * as an earlier playlist listed them. One that is not held stays missing:
+   * the player cannot build the playlist either, and fetches it whole.
+   *
+   * @returns The initialization segment that applies just before the first
+   * listed segment. The update does not repeat an `EXT-X-MAP` it skipped.
+   */
+  private keepSkipped(
+    stream: MutableStream,
+    firstListed: number,
+    skippedSegments: number,
+    next: Map<string, RegistrySegment>,
+  ): ParsedInitSegment | undefined {
+    let initSegment: ParsedInitSegment | undefined;
+    for (const [key, segment] of stream.segments) {
+      if (segment.externalId >= firstListed) continue;
+      ({ initSegment } = segment);
+      if (segment.externalId >= firstListed - skippedSegments) {
+        next.set(key, segment);
+      }
+    }
+    diagnostics?.count(
+      next.size === skippedSegments
+        ? "ManifestParse:delta-merged"
+        : "ManifestParse:delta-incomplete",
+    );
+    return initSegment;
   }
 
   /**

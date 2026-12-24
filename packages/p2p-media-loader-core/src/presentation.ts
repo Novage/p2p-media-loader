@@ -15,7 +15,7 @@ import {
   type RegistryStream,
   type RegistryUpdate,
 } from "./manifest/registry.js";
-import { segmentKey } from "./manifest/url-key.js";
+import { segmentKey, stripDeliveryDirectives } from "./manifest/url-key.js";
 import type {
   ByteRange,
   CoreEventMap,
@@ -124,11 +124,17 @@ export class Presentation {
       return undefined;
     }
 
-    const { requestedUrl } = manifest;
+    // A refresh may ask for a version of the playlist by its URL; it is the
+    // same playlist, whatever version was asked for.
+    const url = stripDeliveryDirectives(manifest.url);
+    const requestedUrl =
+      manifest.requestedUrl === undefined
+        ? undefined
+        : stripDeliveryDirectives(manifest.requestedUrl);
     const source = {
       parser,
       text,
-      url: manifest.url,
+      url,
       requestedUrl,
       receivedAt: Date.now(),
     };
@@ -146,12 +152,12 @@ export class Presentation {
     // A manifest that registered nothing — an I-frame playlist handed over
     // before its master — is not the presentation's name.
     if (this.manifestRegistry.hasStreams()) {
-      this.naming.noteFirstManifest(requestedUrl ?? manifest.url);
+      this.naming.noteFirstManifest(requestedUrl ?? url);
     }
 
     this.syncStreamsFromRegistry();
 
-    this.logRegistryUpdates(manifest.url, applied.updates, applied.ignored);
+    this.logRegistryUpdates(url, applied.updates, applied.ignored);
     return summarize(applied.updates);
   }
 
@@ -424,13 +430,19 @@ export class Presentation {
         changed = true;
       }
     }
+    let added = false;
+    let outOfOrder = false;
     for (const [key, segment] of registryStream.segments) {
       // A segment the segmentFilter keeps off P2P is the player's alone: it
       // is never downloaded, stored or announced, and leaves storage if it
       // was there.
       if (!segment.shared) continue;
       left.delete(segment.externalId);
-      if (stream.segments.has(key)) continue;
+      if (stream.segments.has(key)) {
+        outOfOrder ||= added;
+        continue;
+      }
+      added = true;
       stream.segments.set(key, {
         runtimeId: key,
         externalId: segment.externalId,
@@ -441,6 +453,16 @@ export class Presentation {
         stream,
       });
       changed = true;
+    }
+    // The queue walks the segments in this order. A segment that fills a gap,
+    // which an incomplete HLS delta update leaves, goes before held ones.
+    if (outOfOrder) {
+      for (const key of registryStream.segments.keys()) {
+        const segment = stream.segments.get(key);
+        if (!segment) continue;
+        stream.segments.delete(key);
+        stream.segments.set(key, segment);
+      }
     }
     if (left.size) this.hooks.onSegmentsLeft(stream, [...left]);
     if (!changed) return;

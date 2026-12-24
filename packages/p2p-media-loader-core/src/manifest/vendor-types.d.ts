@@ -71,6 +71,8 @@ declare module "m3u8-parser" {
     playlistType?: "VOD" | "EVENT";
     /** Set by `EXT-X-I-FRAMES-ONLY` on a media playlist. */
     iFramesOnly?: boolean;
+    /** Set by `EXT-X-SKIP`: the playlist is a delta update. */
+    skip?: { skippedSegments?: number };
   };
 
   export class Parser {
