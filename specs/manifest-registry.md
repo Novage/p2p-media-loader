@@ -368,9 +368,12 @@ stream as the whole playlist would:
   since the update leaves out the tags of what it skips.
 
 Where the registry does not hold every skipped segment, it lists what it
-knows. The player cannot build the playlist either, and has to fetch it whole.
-The whole playlist then fills the gap, and each segment takes its place in the
-playlist's order, which the prefetch queue follows.
+knows, and the player does not know the missing ones either. HLS.js avoids the
+case: it fetches the whole playlist when its own is too old for a delta update.
+Shaka asks for a delta update on every refresh, and loads the whole playlist
+only when it opens the variant again. A whole playlist fills the gap, and each
+segment takes its place in the playlist's order, which the prefetch queue
+follows.
 
 A live window also rolls past the segment the player last requested, whenever
 the player has been loading without core for a while — requests that missed the
@@ -600,7 +603,8 @@ only what the manifest lists now, though: an initialization segment that has
 rolled out of the window is forgotten with the parse that replaced it, and a
 request for it counts as a miss like any other URL the manifests no longer
 name. After an HLS delta update, "listed" means the ones that apply to the
-segments the stream holds. Remembering them all instead would grow for the life of a live session.
+segments the stream holds. Remembering them all instead would grow for the life
+of a live session.
 
 The case for sharing them is superficially strong — every peer on a rendition
 needs byte-identical initialization data, so availability in the swarm would be

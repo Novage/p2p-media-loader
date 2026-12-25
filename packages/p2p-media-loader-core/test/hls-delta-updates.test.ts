@@ -5,6 +5,8 @@ import { ManifestRegistry } from "../src/manifest/registry.js";
 import { Core } from "../src/core.js";
 import { hlsManifestParser } from "../src/manifest/hls.js";
 import { Presentation } from "../src/presentation.js";
+import { generateQueue } from "../src/utils/queue.js";
+import type { P2PLoader } from "../src/p2p/loader.js";
 
 if (!compiledLedger) throw new Error("diagnostics are compiled out");
 const ledger = compiledLedger;
@@ -26,12 +28,15 @@ type Playlist = {
   skip?: number;
   /** Sequence numbers with an `EXT-X-MAP` before them. */
   maps?: number[];
+  /** Sequence numbers of the segments that are all the one slate file. */
+  slates?: number[];
   /** Sequence numbers with an `EXT-X-PROGRAM-DATE-TIME` before them. */
   dates?: number[];
 };
 
 /** As a server writes it: a skipped segment takes its own tags with it. */
-function playlist({ first, last, skip = 0, maps = [], dates = [] }: Playlist) {
+function playlist(p: Playlist) {
+  const { first, last, skip = 0, maps = [], slates = [], dates = [] } = p;
   const lines = [
     "#EXTM3U",
     "#EXT-X-TARGETDURATION:4",
@@ -45,7 +50,7 @@ function playlist({ first, last, skip = 0, maps = [], dates = [] }: Playlist) {
       const date = new Date(DATE + i * 4000).toISOString();
       lines.push(`#EXT-X-PROGRAM-DATE-TIME:${date}`);
     }
-    lines.push("#EXTINF:4,", `s${i}.m4s`);
+    lines.push("#EXTINF:4,", slates.includes(i) ? "slate.m4s" : `s${i}.m4s`);
   }
   return `${lines.join("\n")}\n`;
 }
@@ -144,9 +149,11 @@ describe("HLS delta updates", () => {
     expect(ids).toEqual(range(107, 116));
     expect(inits).toEqual(["init107.mp4"]);
   });
+});
 
-  it("puts a segment that fills a gap in its place in the core's stream", () => {
-    // The prefetch queue walks the stream's segments in their order.
+describe("the order of the core's segments, which the prefetch queue walks", () => {
+  /** The core's stream after each playlist loaded into it. */
+  function coreStream() {
     const presentation = new Presentation(
       [hlsManifestParser],
       {
@@ -160,17 +167,53 @@ describe("HLS delta updates", () => {
         onSegmentsLeft: () => undefined,
       },
     );
-    const load = (p: Playlist) =>
+    return (p: Playlist) => {
       presentation.processManifest({ url: PLAYLIST_URL, data: playlist(p) });
-    const segments = () =>
-      Array.from(presentation.streams.get(PLAYLIST_URL)!.segments.values());
+      const stream = presentation.streams.get(PLAYLIST_URL)!;
+      return Array.from(stream.segments.values());
+    };
+  }
 
-    load({ first: 100, last: 109 });
-    const held = segments()[7];
+  it("has a segment that fills a gap in its place", () => {
+    const load = coreStream();
+    const held = load({ first: 100, last: 109 })[7];
     load({ first: 107, last: 116, skip: 5 });
-    load({ first: 107, last: 116 });
-    expect(segments().map((s) => s.externalId)).toEqual(range(107, 116));
+    const segments = load({ first: 107, last: 116 });
+    expect(segments.map((s) => s.externalId)).toEqual(range(107, 116));
     // Requests and the queue know a segment by its object.
-    expect(segments()[0]).toBe(held);
+    expect(segments[0]).toBe(held);
+  });
+
+  it.each<[string, Playlist, Playlist]>([
+    ["is listed twice", { first: 100, last: 109 }, { first: 105, last: 114 }],
+    [
+      "comes back after another new segment",
+      { first: 98, last: 105 },
+      { first: 106, last: 115 },
+    ],
+  ])("does not stop the queue at a URL that %s", (_, before, after) => {
+    const load = coreStream();
+    const slates = [103, 108];
+    load({ ...before, slates });
+    // The held segment of the slate has the time of an earlier listing.
+    const segments = load({ ...after, slates });
+    const requested = segments.find((s) =>
+      s.url.endsWith(`/s${after.first}.m4s`),
+    )!;
+    const queue = generateQueue(
+      requested,
+      { position: requested.startTime, rate: 1 },
+      { ...Core.DEFAULT_STREAM_CONFIG, httpDownloadTimeWindow: 3000 },
+      {
+        isSegmentLoadingOrLoadedBySomeone: () => false,
+      } as unknown as P2PLoader,
+      100,
+    );
+    const names = Array.from(queue, (q) => q.segment.url.split("/").pop());
+    expect(names).toEqual(
+      range(after.first, after.last)
+        .filter((i) => i !== 108)
+        .map((i) => `s${i}.m4s`),
+    );
   });
 });

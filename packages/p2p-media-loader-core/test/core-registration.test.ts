@@ -150,14 +150,7 @@ v.m3u8?q=2
       "https://example.com/hls/v.m3u8?q=1",
       variant,
     ]);
-    expect(
-      core.hasSegment(
-        new URL(
-          HLS_LIVE_NO_PDT_REFRESH_2.trim().split("\n").pop()!,
-          "https://edge.example/v.m3u8",
-        ).href,
-      ),
-    ).toBe(true);
+    expect(core.hasSegment("https://edge.example/seg106.ts")).toBe(true);
   });
 
   it("lets a swarmId function tell apart sources that only the query names", () => {

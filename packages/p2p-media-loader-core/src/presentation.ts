@@ -124,8 +124,6 @@ export class Presentation {
       return undefined;
     }
 
-    // A refresh may ask for a version of the playlist by its URL; it is the
-    // same playlist, whatever version was asked for.
     const url = stripDeliveryDirectives(manifest.url);
     const requestedUrl =
       manifest.requestedUrl === undefined
@@ -431,15 +429,22 @@ export class Presentation {
       }
     }
     let added = false;
-    let outOfOrder = false;
     for (const [key, segment] of registryStream.segments) {
       // A segment the segmentFilter keeps off P2P is the player's alone: it
       // is never downloaded, stored or announced, and leaves storage if it
       // was there.
       if (!segment.shared) continue;
       left.delete(segment.externalId);
-      if (stream.segments.has(key)) {
-        outOfOrder ||= added;
+      const held = stream.segments.get(key);
+      if (held) {
+        // The queue walks the segments in this order, and a new one that
+        // fills a gap goes before the held ones that follow it. A held one
+        // with another ID stays: its URL is listed again further on, and its
+        // times are those of the earlier listing.
+        if (added && held.externalId === segment.externalId) {
+          stream.segments.delete(key);
+          stream.segments.set(key, held);
+        }
         continue;
       }
       added = true;
@@ -453,16 +458,6 @@ export class Presentation {
         stream,
       });
       changed = true;
-    }
-    // The queue walks the segments in this order. A segment that fills a gap,
-    // which an incomplete HLS delta update leaves, goes before held ones.
-    if (outOfOrder) {
-      for (const key of registryStream.segments.keys()) {
-        const segment = stream.segments.get(key);
-        if (!segment) continue;
-        stream.segments.delete(key);
-        stream.segments.set(key, segment);
-      }
     }
     if (left.size) this.hooks.onSegmentsLeft(stream, [...left]);
     if (!changed) return;

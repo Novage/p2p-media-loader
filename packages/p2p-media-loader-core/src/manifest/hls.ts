@@ -28,8 +28,6 @@ import {
   resolveUrl,
 } from "./url-key.js";
 
-type M3u8Map = NonNullable<M3u8Segment["map"]>;
-
 /**
  * HLS tokenizer over m3u8-parser. Produces `ParsedManifest`; interprets
  * nothing. Two things are added on top of the library from the master's text:
@@ -238,13 +236,15 @@ function mediaStream(manifest: M3u8Manifest, url: string): ParsedStream {
   const mediaSequence = manifest.mediaSequence ?? 0;
   const parsedSegments = manifest.segments ?? [];
   // A delta update keeps the media sequence of the whole playlist, and says
-  // how many segments it leaves out before the first one it lists.
-  const skippedSegments = manifest.skip?.skippedSegments;
+  // how many segments it leaves out before the first one it lists. The parser
+  // gives NaN for a count it cannot read.
+  const skipCount = manifest.skip?.skippedSegments;
+  const skippedSegments = Number.isFinite(skipCount) ? skipCount : undefined;
   const firstSequence = mediaSequence + (skippedSegments ?? 0);
 
   // The parser hands every segment a map applies to the same object, so each
   // is resolved once rather than once per segment.
-  const maps = new Map<M3u8Map, ParsedInitSegment>();
+  const maps = new Map<M3u8Segment["map"], ParsedInitSegment>();
   for (const { map } of parsedSegments) {
     if (!map || maps.has(map)) continue;
     maps.set(map, {
@@ -262,7 +262,7 @@ function mediaStream(manifest: M3u8Manifest, url: string): ParsedStream {
     sequence: firstSequence + index,
     programDateTime: s.programDateTime,
     hls: markersOf(s),
-    initSegment: s.map && maps.get(s.map),
+    initSegment: maps.get(s.map),
   }));
 
   return {

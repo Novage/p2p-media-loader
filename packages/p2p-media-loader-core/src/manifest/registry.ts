@@ -563,8 +563,7 @@ export class ManifestRegistry {
     skippedSegments = 0,
   ): RegistryUpdate {
     const next = new Map<string, RegistrySegment>();
-    // The `EXT-X-MAP` in effect: a delta update lists segments that one it
-    // skipped applies to.
+    // The `EXT-X-MAP` in effect, for the segments listed without one.
     let initSegment: ParsedInitSegment | undefined;
     if (skippedSegments > 0 && segments.length) {
       initSegment = this.keepSkipped(
@@ -608,11 +607,13 @@ export class ManifestRegistry {
       });
     });
     if (skippedSegments > 0) {
-      stream.initSegments = distinctInitSegments(
-        Array.from(next.values(), (s) => s.initSegment).filter(
-          (s): s is ParsedInitSegment => s !== undefined,
-        ),
-      );
+      // Segments share the object of the map that applies to them, so a set
+      // leaves only a few to compare by key.
+      const inEffect = new Set<ParsedInitSegment>();
+      for (const segment of next.values()) {
+        if (segment.initSegment) inEffect.add(segment.initSegment);
+      }
+      stream.initSegments = distinctInitSegments(Array.from(inEffect));
     }
 
     // Every segment of a stream has an ID of its own: the store and the
@@ -654,11 +655,11 @@ export class ManifestRegistry {
 
   /**
    * Puts into `next` the segments a delta update skips and the stream holds,
-   * as an earlier playlist listed them. One that is not held stays missing:
-   * the player cannot build the playlist either, and fetches it whole.
+   * as an earlier playlist listed them. One that is not held stays missing
+   * until a whole playlist lists it: the player does not know it either.
    *
-   * @returns The initialization segment that applies just before the first
-   * listed segment. The update does not repeat an `EXT-X-MAP` it skipped.
+   * @returns The initialization segment in effect just before the first
+   * listed segment.
    */
   private keepSkipped(
     stream: MutableStream,

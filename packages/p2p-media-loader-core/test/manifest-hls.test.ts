@@ -625,6 +625,21 @@ s107.ts
     expect(stream.segments?.map((s) => s.sequence)).toEqual([106, 107]);
   });
 
+  it("numbers segments from EXT-X-MEDIA-SEQUENCE where the skip count cannot be read", () => {
+    const [stream] = hlsManifestParser.parse(
+      `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:101
+#EXT-X-SKIP:SKIPPED-SEGMENTS=
+#EXTINF:4,
+s101.ts
+`,
+      BASE,
+    ).streams;
+    expect(stream.skippedSegments).toBeUndefined();
+    expect(stream.segments?.map((s) => s.sequence)).toEqual([101]);
+  });
+
   it("numbers segments from EXT-X-MEDIA-SEQUENCE", () => {
     const [stream] = hlsManifestParser.parse(
       HLS_LIVE_NO_PDT_REFRESH_1,
