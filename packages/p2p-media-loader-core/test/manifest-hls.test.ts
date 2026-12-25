@@ -565,14 +565,14 @@ describe("hlsManifestParser: media playlist", () => {
       url,
     ).streams;
 
+    const initSegment = {
+      url: "https://cdn.example/vod/720p/init.mp4",
+      byteRange: { start: 0, end: 599 },
+    };
     expect(stream.key).toBe(url);
     expect(stream.isLive).toBe(false);
-    expect(stream.initSegments).toEqual([
-      {
-        url: "https://cdn.example/vod/720p/init.mp4",
-        byteRange: { start: 0, end: 599 },
-      },
-    ]);
+    expect(stream.skippedSegments).toBeUndefined();
+    expect(stream.initSegments).toEqual([initSegment]);
     expect(stream.segments).toEqual([
       {
         url: "https://cdn.example/vod/720p/media.mp4",
@@ -580,6 +580,7 @@ describe("hlsManifestParser: media playlist", () => {
         duration: 6,
         sequence: 0,
         programDateTime: undefined,
+        initSegment,
       },
       {
         url: "https://cdn.example/vod/720p/media.mp4",
@@ -587,6 +588,7 @@ describe("hlsManifestParser: media playlist", () => {
         duration: 6,
         sequence: 1,
         programDateTime: undefined,
+        initSegment,
       },
       {
         url: "https://cdn.example/vod/720p/media.mp4",
@@ -594,6 +596,7 @@ describe("hlsManifestParser: media playlist", () => {
         duration: 4,
         sequence: 2,
         programDateTime: undefined,
+        initSegment,
         // The EXT-X-DISCONTINUITY before it.
         hls: {
           discontinuity: true,
@@ -603,6 +606,38 @@ describe("hlsManifestParser: media playlist", () => {
         },
       },
     ]);
+  });
+
+  it("numbers the segments of a delta update after the ones it skips", () => {
+    const [stream] = hlsManifestParser.parse(
+      `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:101
+#EXT-X-SKIP:SKIPPED-SEGMENTS=5
+#EXTINF:4,
+s106.ts
+#EXTINF:4,
+s107.ts
+`,
+      BASE,
+    ).streams;
+    expect(stream.skippedSegments).toBe(5);
+    expect(stream.segments?.map((s) => s.sequence)).toEqual([106, 107]);
+  });
+
+  it("numbers segments from EXT-X-MEDIA-SEQUENCE where the skip count cannot be read", () => {
+    const [stream] = hlsManifestParser.parse(
+      `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:101
+#EXT-X-SKIP:SKIPPED-SEGMENTS=
+#EXTINF:4,
+s101.ts
+`,
+      BASE,
+    ).streams;
+    expect(stream.skippedSegments).toBeUndefined();
+    expect(stream.segments?.map((s) => s.sequence)).toEqual([101]);
   });
 
   it("numbers segments from EXT-X-MEDIA-SEQUENCE", () => {

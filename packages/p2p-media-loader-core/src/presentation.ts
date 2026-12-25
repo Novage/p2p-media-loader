@@ -15,7 +15,7 @@ import {
   type RegistryStream,
   type RegistryUpdate,
 } from "./manifest/registry.js";
-import { segmentKey } from "./manifest/url-key.js";
+import { segmentKey, stripDeliveryDirectives } from "./manifest/url-key.js";
 import type {
   ByteRange,
   CoreEventMap,
@@ -124,11 +124,15 @@ export class Presentation {
       return undefined;
     }
 
-    const { requestedUrl } = manifest;
+    const url = stripDeliveryDirectives(manifest.url);
+    const requestedUrl =
+      manifest.requestedUrl === undefined
+        ? undefined
+        : stripDeliveryDirectives(manifest.requestedUrl);
     const source = {
       parser,
       text,
-      url: manifest.url,
+      url,
       requestedUrl,
       receivedAt: Date.now(),
     };
@@ -146,12 +150,12 @@ export class Presentation {
     // A manifest that registered nothing — an I-frame playlist handed over
     // before its master — is not the presentation's name.
     if (this.manifestRegistry.hasStreams()) {
-      this.naming.noteFirstManifest(requestedUrl ?? manifest.url);
+      this.naming.noteFirstManifest(requestedUrl ?? url);
     }
 
     this.syncStreamsFromRegistry();
 
-    this.logRegistryUpdates(manifest.url, applied.updates, applied.ignored);
+    this.logRegistryUpdates(url, applied.updates, applied.ignored);
     return summarize(applied.updates);
   }
 
@@ -424,13 +428,26 @@ export class Presentation {
         changed = true;
       }
     }
+    let added = false;
     for (const [key, segment] of registryStream.segments) {
       // A segment the segmentFilter keeps off P2P is the player's alone: it
       // is never downloaded, stored or announced, and leaves storage if it
       // was there.
       if (!segment.shared) continue;
       left.delete(segment.externalId);
-      if (stream.segments.has(key)) continue;
+      const held = stream.segments.get(key);
+      if (held) {
+        // The queue walks the segments in this order, and a new one that
+        // fills a gap goes before the held ones that follow it. A held one
+        // with another ID stays: its URL is listed again further on, and its
+        // times are those of the earlier listing.
+        if (added && held.externalId === segment.externalId) {
+          stream.segments.delete(key);
+          stream.segments.set(key, held);
+        }
+        continue;
+      }
+      added = true;
       stream.segments.set(key, {
         runtimeId: key,
         externalId: segment.externalId,

@@ -120,6 +120,39 @@ describe("stream registration from manifests", () => {
     ).toBe("v3-video-2-main0");
   });
 
+  it("knows a playlist by its URL without delivery directives", () => {
+    const swarmId = vi.fn(
+      ({ requestedUrl }: { requestedUrl: string }) => requestedUrl,
+    );
+    const core = new Core({ manifestParsers: [hlsManifestParser], swarmId });
+    core.processManifest({
+      url: `${MANIFEST_URL}?id=42&_HLS_msn=1`,
+      data: `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1000000
+v.m3u8?q=1
+#EXT-X-STREAM-INF:BANDWIDTH=3000000
+v.m3u8?q=2
+`,
+    });
+    expect(swarmId.mock.calls[0][0].requestedUrl).toBe(`${MANIFEST_URL}?id=42`);
+
+    // Only the query tells these variants apart, so a directive left in it
+    // would make the refresh a stream of its own.
+    const variant = "https://example.com/hls/v.m3u8?q=2";
+    core.processManifest({ url: variant, data: HLS_LIVE_NO_PDT_REFRESH_1 });
+    core.processManifest({
+      // The redirect keeps the directives too.
+      url: `https://edge.example/v.m3u8?q=2&_HLS_msn=105&_HLS_part=0`,
+      requestedUrl: `${variant}&_HLS_msn=105&_HLS_part=0`,
+      data: HLS_LIVE_NO_PDT_REFRESH_2,
+    });
+    expect(core.getStreams().map((s) => s.runtimeId)).toEqual([
+      "https://example.com/hls/v.m3u8?q=1",
+      variant,
+    ]);
+    expect(core.hasSegment("https://edge.example/seg106.ts")).toBe(true);
+  });
+
   it("lets a swarmId function tell apart sources that only the query names", () => {
     const core = new Core({
       manifestParsers: [hlsManifestParser],

@@ -211,7 +211,9 @@ the groups and the cases a reader of a snapshot must know.
   live DASH window shortened before mpd-parser lists it
   (`ManifestParse:window-clamped`) and each DASH Representation left out for
   listing too many segments (`ManifestParse:representation-left-out`), in
-  each parse and once for each Period that lists it, reads of an
+  each parse and once for each Period that lists it, and each HLS delta
+  update by whether the registry held every segment it skips
+  (`ManifestParse:delta-merged`) or not (`:delta-incomplete`), reads of an
   external segment index by result (`SegmentIndex:read-succeed`, `:no-box`,
   and `:read-failed` where the parser's reader threw), each segment of HTTP
   bytes that fails `validateHTTPSegment` (`HttpSegment:validation-failed`; a

@@ -4,6 +4,7 @@ import {
   byteRangeFromOffsetLength,
   byteRangeFromRangeHeader,
   normalizeUrl,
+  stripDeliveryDirectives,
   resolveUrl,
   segmentKey,
 } from "../src/manifest/url-key.js";
@@ -52,6 +53,22 @@ describe("normalizeUrl", () => {
     expect(normalizeUrl(signed)).toBe(signed);
     expect(normalizeUrl("https://cdn.example/s.ts")).toBe(
       "https://cdn.example/s.ts",
+    );
+  });
+});
+
+describe("stripDeliveryDirectives", () => {
+  it("removes every delivery directive and nothing else", () => {
+    const url = "https://cdn.example/v.m3u8";
+    expect(
+      stripDeliveryDirectives(`${url}?_HLS_msn=7&_HLS_part=2&_HLS_skip=v2`),
+    ).toBe(url);
+    // The rest of a signed query stays character for character.
+    const signed = `${url}?hdnts=exp=1~acl=/*~hmac=a+b&q=1`;
+    expect(stripDeliveryDirectives(`${signed}&_HLS_msn=7`)).toBe(signed);
+    expect(stripDeliveryDirectives(signed)).toBe(signed);
+    expect(stripDeliveryDirectives(`${url}?x_HLS_msn=7`)).toBe(
+      `${url}?x_HLS_msn=7`,
     );
   });
 });

@@ -313,6 +313,18 @@ collapsing two genuinely distinct segments onto one key, which would serve the
 wrong bytes — the one failure mode this design does not tolerate. Only listed
 parameters are stripped.
 
+### Delivery directives in playlist URLs
+
+A player adds HLS delivery directives to the URL of a playlist refresh:
+`_HLS_msn` and `_HLS_part` to wait for a segment or a part, and `_HLS_skip` for
+a delta update. They say which version of the playlist it wants, not which
+playlist, so they are removed from both URLs of a manifest before anything
+reads them: the match to a declared stream, the stream's key and the URL a
+`swarmId` function gets. Left in, they would make a refresh an anonymous stream
+of its own where only the query tells a master's variants apart. Every
+parameter that starts with `_HLS_` goes, as HLS reserves the prefix; the rest
+of the query stays character for character.
+
 ### Why swarm ID is normalized differently
 
 The swarm ID derived from the manifest response URL discards the **entire**
@@ -342,6 +354,26 @@ no positional reasoning and no assumptions about registration order.
 
 A stream whose playlist stops being refreshed retains its segments until the
 stream itself is removed.
+
+**An HLS delta update** (`EXT-X-SKIP`) leaves out the older segments of the
+playlist and says how many. HLS.js and Shaka ask for one by `_HLS_skip`
+wherever the server offers it, also with low-latency mode off. It leaves the
+stream as the whole playlist would:
+
+- its listed segments are numbered after the skipped ones, since
+  `EXT-X-MEDIA-SEQUENCE` is still that of the whole playlist;
+- the skipped segments the registry holds stay, as an earlier playlist listed
+  them, and older ones go, so the list keeps to the window;
+- a listed segment without an `EXT-X-MAP` takes the one in effect before it,
+  since the update leaves out the tags of what it skips.
+
+Where the registry does not hold every skipped segment, it lists what it
+knows, and the player does not know the missing ones either. HLS.js avoids the
+case: it fetches the whole playlist when its own is too old for a delta update.
+Shaka asks for a delta update on every refresh, and loads the whole playlist
+only when it opens the variant again. A whole playlist fills the gap, and each
+segment takes its place in the playlist's order, which the prefetch queue
+follows.
 
 A live window also rolls past the segment the player last requested, whenever
 the player has been loading without core for a while — requests that missed the
@@ -570,7 +602,9 @@ carries one per section — and recognition covers every one of them. It covers
 only what the manifest lists now, though: an initialization segment that has
 rolled out of the window is forgotten with the parse that replaced it, and a
 request for it counts as a miss like any other URL the manifests no longer
-name. Remembering them all instead would grow for the life of a live session.
+name. After an HLS delta update, "listed" means the ones that apply to the
+segments the stream holds. Remembering them all instead would grow for the life
+of a live session.
 
 The case for sharing them is superficially strong — every peer on a rendition
 needs byte-identical initialization data, so availability in the swarm would be

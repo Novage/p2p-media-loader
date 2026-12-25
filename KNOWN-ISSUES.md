@@ -10,6 +10,26 @@ The tests themselves are in
 
 ## Open
 
+- **A request for a subtitle segment that an HLS delta update skipped counts
+  as a registry miss.** The registry keeps the segments of a subtitle playlist
+  only to recognise a request for one, as a set that each parse replaces, and
+  without sequence numbers. A delta update therefore drops the ones it skips.
+  The request loads over HTTP, as every subtitle segment does; only the
+  counter and the log are wrong. Not fixed: the set would have to keep
+  sequence numbers, to know which skipped segments are still in the window.
+- **Prefetch can stop for one request after a gap in an HLS playlist without
+  programme dates.** When a delta update skips segments that the registry does
+  not hold, the registry lays the listed ones out directly after the last one
+  it knows. The whole playlist that fills the gap corrects the registry's
+  times, but a segment the core already holds keeps its first ones. The queue
+  can then find a segment outside its time windows and stop there, until the
+  player's next request. Seen in a test of the core with a gap of three
+  segments, not in a player. It is rare: HLS.js does not ask for a delta
+  update when its playlist is that old, and Shaka gets the whole playlist only
+  when it opens the variant again. The IDs are right, so peers exchange the
+  right segments. Not fixed: to count the missing segments in the layout
+  changes the times of every HLS stream without dates after a gap, and to
+  change the times of a held segment affects the requests that use it.
 - **A live DASH `SegmentTimeline` addressed by `$Time$` whose last `S` has
   `r="-1"` lists none of that `S`.** mpd-parser repeats such an `S` up to the
   presentation's duration, which a live MPD does not give, so it lists none
