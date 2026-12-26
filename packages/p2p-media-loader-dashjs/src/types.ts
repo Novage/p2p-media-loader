@@ -22,6 +22,15 @@ export type ProgressEventLike = {
   time?: number;
 };
 
+/**
+ * What dash.js's `ThroughputModel` reads off the `PerformanceResourceTiming`
+ * its `HTTPLoader` leaves on a request; see `reportThroughput`.
+ */
+type ResourceTimingValues = Pick<
+  PerformanceResourceTiming,
+  "responseStart" | "responseEnd" | "transferSize" | "decodedBodySize"
+>;
+
 /** The dash.js `FragmentRequest` (or `TextRequest`) behind a network request. */
 type FragmentRequestLike = {
   type?: string | null;
@@ -30,6 +39,7 @@ type FragmentRequestLike = {
   mediaType?: string | null;
   /** Presentation time of a media segment; `NaN` on an index probe. */
   startTime?: number | null;
+  resourceTimingValues?: ResourceTimingValues;
 };
 
 /** Callbacks and state dash.js's HTTPLoader hangs on a request. */

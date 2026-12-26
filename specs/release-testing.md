@@ -116,6 +116,18 @@ Pass:
 - Record the dropped frames (`video.getVideoPlaybackQuality()`). A share
   above 1% of the frames is a finding to examine.
 
+Then check dash.js's throughput samples: play the BBB DASH VOD in two tabs, in
+dash.js and in Video.js 10, which has its own copy of dash.js. The script is
+`demo/release-tests/throughput.js`. The diagnostics counters are not enough
+here: they show that the adapter wrote the core's bandwidth, not that dash.js
+used it.
+
+Pass: for every segment the core served, dash.js stored one sample equal to the
+core's bandwidth, or none where the core had measured nothing. Each tab must
+have had segments that came from storage and segments that the browser timed,
+or the test did not reach the two cases it is for
+([player-adapters.md](player-adapters.md), "dash.js").
+
 ### 3. Pause
 
 For every engine, on live, DVR and VOD streams: let both tabs play for 20
@@ -516,6 +528,11 @@ Clappr's. For each:
 - **Pinned copies.** A player that pins its own engine (Video.js 10.8.0 pins
   `hls.js` 1.7.4 and `dashjs` 5.2.0) is recorded with that version: the demo
   cannot change it, and the adapter must work with it.
+- **dash.js updated.** The adapter depends on a field that dash.js does not
+  document. After an update, `throughput.test.ts` of the dash.js package and the
+  throughput check of test 2 must pass. If one fails, find how dash.js now
+  measures a segment, and do not only change the test: the reason and the
+  fallback are in [player-adapters.md](player-adapters.md), "dash.js".
 - **Still maintained.** Record each package's last release. One with no
   release for two years or more (DPlayer: January 2023) is reported as a
   watch item, with the state of its repository.
