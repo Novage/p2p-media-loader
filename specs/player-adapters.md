@@ -691,7 +691,7 @@ This is done for each request and not through the two settings, which belong to
 the player: they would also change how dash.js measures the MPD and the segments
 the core does not serve, and would have to be given back. An integrator who
 turns `useResourceTimingApi` off turns this off too: a segment that arrives at
-once is then ignored.
+once is then ignored, unless both `cacheLoadThresholds` are 0.
 
 **`resourceTimingValues` is internal to dash.js,** not documented, and any
 release can change it. If it is renamed or removed, playback goes on and dash.js
@@ -702,8 +702,8 @@ Video.js 10 ([release-testing.md](release-testing.md)).
 
 If it breaks, the documented settings can replace it: `useResourceTimingApi`
 set to `false`, and both `cacheLoadThresholds` to 0. dash.js then takes the rate
-from the progress events, which carry it already. This follows from the code of
-dash.js 5.3.0 and has not been run. It costs more:
+from the progress events, which carry it already. This was run against the
+loader and throughput model of dash.js 5.3.0, not in a browser. It costs more:
 
 - dash.js also measures the MPD and the segments the core does not serve in this
   way.
