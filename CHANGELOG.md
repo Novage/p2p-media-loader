@@ -22,6 +22,13 @@ file records what changed and why. Releases before 4.0.0 are listed under
   HLS delivery directives (`_HLS_msn`, `_HLS_part`, `_HLS_skip`) to a playlist
   refresh. Such a refresh became a stream of its own, and the variant's own
   stream stopped updating. A `swarmId` function now gets a URL without them.
+- **dash.js now uses the bandwidth the core measured.** For a segment that was
+  already in storage, dash.js either ignored it, as a hit in the browser's
+  cache, or used the browser's timing of the core's HTTP download, which leaves
+  P2P out. It used the core's bandwidth for 2 of 310 such segments, so its
+  estimate could be far below what HTTP and P2P delivered together. It now uses
+  the core's bandwidth for every segment the core serves, as the other players
+  do.
 
 ## 5.1.0
 

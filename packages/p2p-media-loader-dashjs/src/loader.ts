@@ -6,6 +6,7 @@ import {
   downloadTimeMs,
 } from "p2p-media-loader-core";
 import { stripPatchLocation } from "p2p-media-loader-core/dash";
+import { diagnostics } from "./diagnostics.js";
 import {
   CommonMediaRequestLike,
   CommonMediaResponseLike,
@@ -295,11 +296,13 @@ export class RequestRouter {
           response.headers = {};
           response.data = data;
 
-          // dash.js measures throughput from progress traces, dropping the
-          // first (it carries the latency) and summing the rest. Two events
-          // give it one download trace whose duration is the core's bandwidth
-          // hint — wall-clock time says nothing about the network for a segment
-          // that came from a peer or from storage. Never 0 ms.
+          // dash.js's abandonment rule measures throughput from progress
+          // traces, dropping the first (it carries the latency) and summing
+          // the rest; its bitrate estimate does the same where the integrator
+          // turned `useResourceTimingApi` off. Two events give it one download
+          // trace whose duration is the core's bandwidth hint — wall-clock
+          // time says nothing about the network for a segment that came from
+          // a peer or from storage. Never 0 ms.
           const total = data.byteLength;
           // Delivered in a `try`, ended in a `finally`. `onprogress` runs
           // dash.js's LOADING_PROGRESS listeners synchronously — its event bus
@@ -325,6 +328,7 @@ export class RequestRouter {
             });
           } finally {
             customData.onloadend?.();
+            reportThroughput(request, total, bandwidth);
           }
         },
         (error: unknown) => {
@@ -368,6 +372,38 @@ export class RequestRouter {
         );
       });
   }
+}
+
+/**
+ * Makes the core's bandwidth the throughput dash.js takes from a segment the
+ * core served. Left alone, dash.js ignores a segment that came within a few
+ * milliseconds, taking it for a browser cache hit, and otherwise prefers what
+ * the browser timed for the URL, which is the core's own HTTP download, with
+ * nothing of what came from peers. The timing values on the request decide
+ * both.
+ *
+ * Called after `onloadend`, which is where dash.js writes them; it reads them
+ * a microtask later. dash.js does not document the field; what to use if a
+ * release changes it is in specs/player-adapters.md, "dash.js".
+ */
+function reportThroughput(
+  { customData }: CommonMediaRequestLike,
+  bytes: number,
+  bandwidth: number,
+) {
+  if (!customData?.request) return;
+  const measured = bandwidth > 0;
+  diagnostics?.count(
+    measured ? "DashjsThroughput:reported" : "DashjsThroughput:unmeasured",
+  );
+  customData.request.resourceTimingValues = {
+    responseStart: 0,
+    responseEnd: downloadTimeMs(bandwidth, bytes),
+    // Nothing transferred is how dash.js tells a cache hit, which it does not
+    // measure. A core that has measured nothing has no rate to report.
+    transferSize: measured ? bytes : 0,
+    decodedBodySize: bytes,
+  };
 }
 
 function isBinary(data: unknown): data is ArrayBuffer | ArrayBufferView {

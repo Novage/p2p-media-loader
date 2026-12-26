@@ -264,6 +264,46 @@ describe("dash.js XHRLoader extension", () => {
     expect(events.loadend).toBe(1);
   });
 
+  it("reports a cache hit, which dash.js does not measure, where the core has no bandwidth", async () => {
+    const { loader, core, segmentData } = setup({ loadable: true });
+    core.loadSegment.mockResolvedValue({ data: segmentData, bandwidth: 0 });
+    const { request, response } = makeRequest("MediaSegment", SEGMENT_URL);
+
+    loader.load(request, response);
+    await flush();
+
+    expect(request.customData?.request?.resourceTimingValues).toMatchObject({
+      transferSize: 0,
+      decodedBodySize: segmentData.byteLength,
+    });
+  });
+
+  it("leaves the timing of what the core did not deliver to dash.js", async () => {
+    const failing = setup({ loadable: true });
+    failing.core.loadSegment.mockRejectedValue(new Error("no source"));
+    const failed = makeRequest("MediaSegment", SEGMENT_URL);
+    failing.loader.load(failed.request, failed.response);
+
+    const aborting = setup({ loadable: true });
+    const aborted = makeRequest("MediaSegment", SEGMENT_URL);
+    aborting.loader.load(aborted.request, aborted.response);
+    aborting.loader.abort(aborted.request);
+
+    const passed = makeRequest("MediaSegment", SEGMENT_URL);
+    setup({ loadable: false }).loader.load(passed.request, passed.response);
+    const manifest = makeRequest("MPD", MPD_URL);
+    setup().loader.load(manifest.request, manifest.response);
+    await flush();
+
+    for (const { request } of [failed, aborted, passed, manifest]) {
+      expect(request.customData?.request).not.toHaveProperty(
+        "resourceTimingValues",
+      );
+    }
+    expect(failed.events.loadend).toBe(1);
+    expect(aborted.events.abort).toBe(1);
+  });
+
   it("keeps a delivered segment delivered, and ended, when a progress listener throws", async () => {
     // `onprogress` runs dash.js's LOADING_PROGRESS listeners synchronously —
     // its own ABR abandonment handler among them — and its event bus catches

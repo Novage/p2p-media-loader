@@ -640,12 +640,8 @@ An MPD request goes to dash.js's own loader with its completion wrapped, so the
 core reads the bytes before dash.js parses them; its text and thumbnail
 `AdaptationSet`s register nothing ([manifest-registry.md](manifest-registry.md)). A media segment the registry
 knows, on a stream with P2P enabled, is served by the core: the adapter fills
-the response dash.js's `HTTPLoader` reads and emits two progress events, the
-first at zero bytes and the second at the full length with a `time` equal to
-the core's bandwidth hint — dash.js measures throughput from progress traces,
-dropping the first as latency and taking the download time from the rest, and
-`time` on the event replaces the wall clock, which says nothing about the
-network for a segment that came from a peer or from storage. A segment request
+the response dash.js's `HTTPLoader` reads, emits two progress events, and
+reports the core's bandwidth as below. A segment request
 the core recognises as a stream's external index is let through and its
 response handed to `processSegmentIndex`. Everything else — initialization
 segments, licences, certificates, steering, XLink — passes through untouched.
@@ -665,6 +661,58 @@ watchdog, and that media type's buffer never advances again. The throw is
 logged. A throw from inside one of dash.js's own terminal callbacks is
 dash.js's to survive: the callback is not called a second time, and what
 dash.js does after its own listener threw cannot be repaired from outside it.
+
+**The core's bandwidth reaches dash.js by two ways,** because dash.js has two
+readers. Its abandonment rule measures a request from its progress traces: it
+drops the first as latency and takes the download time from the rest. The
+second progress event therefore carries a `time` equal to the download time at
+the core's bandwidth, which replaces the wall clock. Its bitrate estimate reads
+the traces only when nothing comes before them, and two things do:
+
+- **The cache check.** A segment that arrives in less than
+  `streaming.cacheLoadThresholds` — 10 ms for video, 5 ms for audio — counts as
+  a browser cache hit, and gives no sample. A segment from storage arrives in
+  about 1 ms.
+- **Resource Timing.** With `useResourceTimingApi`, on by default, dash.js looks
+  the URL up in the browser's resource timings, and takes the bytes and the time
+  it finds. For a segment the core served, that is the core's own HTTP download,
+  without what came from peers. It is found by URL alone, so for a byte-range
+  stream it can be the time of another segment.
+
+The values dash.js found are on the `FragmentRequest`, as
+`resourceTimingValues`, and they decide the cache check too: `HTTPLoader` writes
+them inside `onloadend` and reads them a microtask later. So the adapter writes
+its own right after `onloadend`: the segment's bytes, over the download time at
+the core's bandwidth. A core that has measured nothing reports a bandwidth of 0,
+and the values then say that nothing was transferred, which is how dash.js tells
+a cache hit: it takes no sample.
+
+This is done for each request and not through the two settings, which belong to
+the player: they would also change how dash.js measures the MPD and the segments
+the core does not serve, and would have to be given back. An integrator who
+turns `useResourceTimingApi` off turns this off too: a segment that arrives at
+once is then ignored.
+
+**`resourceTimingValues` is internal to dash.js,** not documented, and any
+release can change it. If it is renamed or removed, playback goes on and dash.js
+falls back to its own estimate, with no error. Two checks find this:
+`throughput.test.ts` runs dash.js's own loader and throughput model, and release
+test 2 compares the two sides in a browser, also for the copy of dash.js inside
+Video.js 10 ([release-testing.md](release-testing.md)).
+
+If it breaks, the documented settings can replace it: `useResourceTimingApi`
+set to `false`, and both `cacheLoadThresholds` to 0. dash.js then takes the rate
+from the progress events, which carry it already. This follows from the code of
+dash.js 5.3.0 and has not been run. It costs more:
+
+- dash.js also measures the MPD and the segments the core does not serve in this
+  way.
+- The engine has to restore both settings when it releases the player.
+- While the core has measured nothing, the adapter must send one progress event
+  only. Two would give a sample over 1 ms: a false, very high rate.
+
+The clean solution is an official way for a custom loader to report its
+throughput. If dash.js adds one, use it and remove this.
 
 **Hosted in Video.js 10.** v10's `DashAdapter` creates its dash.js player and
 calls `initialize()` in its constructor, and attaches a source only when one

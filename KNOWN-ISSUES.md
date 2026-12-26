@@ -412,6 +412,14 @@ The tests themselves are in
   fast P2P, the player can choose a rendition that HTTP alone cannot deliver;
   if its urgent request then goes over a slow HTTP link, playback waits for
   that segment (6.5 s with HTTP limited to 3 Mbit/s).
+  dash.js mostly ignored this bandwidth before 5.1.1. In one-minute runs with
+  HTTP limited to 3 Mbit/s and a fast peer, using it made dash.js try higher
+  renditions and switch more often, and its buffer fell to 0.8–1.1 s, against
+  1.7–2.1 s before. Playback did not stop in any run. After a page reload on
+  the same link, with the fast peer still there, it can stop: the first
+  segment comes from the peer at once, dash.js then asks for 2160p, and that
+  segment goes over HTTP. Playback stopped for about 12 s in three of four
+  reloads, two of them without the 5.1.1 change.
 - **A stale tracker count can make a joining peer send one offer too few.**
   This occurs when the player goes from rendition A to B and back to A
   within one tracker round trip, with nothing of A stored, so that a new

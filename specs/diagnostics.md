@@ -265,7 +265,10 @@ the groups and the cases a reader of a snapshot must know.
   (`HlsFragment:core-abort-to-hlsjs`), and each one the core threw on
   (`HlsFragment:core-throw-to-hlsjs`); the Shaka adapter, each segment the
   core threw on that it hands to Shaka's own plugin
-  (`ShakaSegment:core-throw-to-shaka`). A peer counts each request it answers
+  (`ShakaSegment:core-throw-to-shaka`); the dash.js adapter, each segment the
+  core served, by whether the core had a bandwidth to report for it
+  (`DashjsThroughput:reported`) or had measured nothing yet (`:unmeasured`). A
+  peer counts each request it answers
   with `SegmentAbsent` because the stream does not hold the segment
   (`SegmentAbsent:not-in-stream`) or because the segment is larger than
   `p2pMaxSegmentSize` (`SegmentAbsent:over-max-size`); each announcement it
