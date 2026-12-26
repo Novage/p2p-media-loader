@@ -837,6 +837,12 @@ Clappr plays MPEG-DASH through the `dash-shaka-playback` package of the Clappr m
 </html>
 ```
 
+**Keep `useResourceTimingApi` on.** It is on by default in dash.js
+(`streaming.abr.throughput.useResourceTimingApi`). The engine uses it to give
+dash.js the bandwidth measured over HTTP and P2P together. With it off, dash.js
+ignores segments that arrive at once, as preloaded ones do, and can choose a
+lower quality than the viewer's connection allows.
+
 The examples below assume the same import map and reference the dash.js and
 P2P Media Loader modules by those specifiers.
 
