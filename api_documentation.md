@@ -1394,6 +1394,98 @@ pair it with the P2P Media Loader IIFE bundle, which targets ES2015.
 </script>
 ```
 
+## Using P2P Media Loader in Samsung Tizen TV apps
+
+A Tizen web app is an HTML page in a package (`.wgt`), so it uses the same npm
+packages as a website. The integrations should work in one, but we have not yet
+tested them in a packaged app: test yours on real TVs.
+
+### TV models and players
+
+P2P needs WebRTC, which Samsung
+[lists](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html)
+as supported from the 2020 models (Tizen 5.5, Chromium 69), and only partially
+on the 2019 ones. On a TV without WebRTC, the player loads every segment over
+HTTP, as it does without P2P.
+
+| Player           | 2020 and 2021 models (Tizen 5.5, 6.0)                                                                                                   | 2022 models and later (Tizen 6.5+) |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| **Shaka Player** | Recommended: its team [supports Tizen](https://github.com/shaka-project/shaka-player#readme)                                            | Recommended                        |
+| **HLS.js**       | Should work                                                                                                                             | Should work                        |
+| **dash.js**      | Should work with its `legacy` build, see below                                                                                          | Should work                        |
+| **Video.js 8**   | Not recommended: users [report](https://github.com/videojs/http-streaming/issues/1347) that VHS does not start on Tizen 5.5 and earlier | Should work                        |
+| **AVPlay**       | Not supported                                                                                                                           | Not supported                      |
+
+Samsung's AVPlay takes a URL and loads the segments itself, so P2P Media Loader
+cannot serve them. The same is true of a `<video>` element whose `src` is the
+manifest. Play the stream through one of the players above.
+
+### Build one classic script
+
+Bundle the app into one script that is not an ES module, and set the bundler's
+target to the oldest TV you support. A packaged app loads from `file://`, where
+Chromium can [block](https://github.com/NuvioMedia/NuvioTVSmart/pull/2246)
+module scripts. For example, with esbuild:
+
+```bash
+npx esbuild src/app.js --bundle --minify --format=iife --target=chrome69 --outfile=app/app.js
+```
+
+The [IIFE builds](#using-p2p-media-loader-in-older-browsers-and-smart-tvs-iife)
+work without a bundler. Copy the files into the package.
+
+With Shaka Player, call `shaka.polyfill.installAll()` before you create the
+player.
+
+With dash.js on 2020 models, a lower bundler target is not enough: its default
+build calls `Promise.allSettled`, which Chromium 69 does not have. Load
+`dashjs/dist/legacy/umd/dash.all.min.js` in a `<script>` of its own before the
+app's script, and use the global `dashjs` instead of the import.
+
+### Configure the app
+
+Set a memory limit. A TV gets the default limit of a desktop computer,
+4096 MiB, which is too high for it. The value below is only a starting point:
+play a long video on your oldest TV to find the right one.
+
+```javascript
+const hls = new HlsWithP2P({
+  p2p: {
+    core: {
+      segmentMemoryStorageLimit: 256, // MiB
+    },
+  },
+});
+```
+
+The other engines take the same option in `core`.
+
+In `config.xml`, Samsung
+[requires](https://developer.samsung.com/smarttv/develop/faq/networking-and-connectivity.html)
+the internet privilege and an `access` element for each server that the app
+connects to: those of the manifests, the segments and the trackers.
+
+```xml
+<tizen:privilege name="http://tizen.org/privilege/internet" />
+<access origin="https://cdn.example.com" subdomains="true"></access>
+<access origin="wss://tracker.example.com" subdomains="true"></access>
+```
+
+If the CDN or your own tracker accepts requests only from your website's
+origin, it can refuse the app, which has a different one.
+
+### Test on a real TV
+
+Samsung's TV emulator does not
+[support](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-emulator/emulator-limitations.html)
+secure WebSockets, which the default trackers use, so P2P does not work there
+with them.
+
+For 4K, prefer H.265: a user
+[reported](https://github.com/videojs/http-streaming/issues/1354) that 4K H.264
+did not play on Tizen in any player that uses Media Source Extensions, as all
+the players above do.
+
 ## Predicting swarm infohashes on a server
 
 Each stream (media quality) is downloaded through its own P2P swarm, identified on trackers by an **infohash**. The infohash is the hash of the **stream swarm ID**, `` `${PEER_PROTOCOL_VERSION}-${swarmId}-${streamId}` ``. The `swarmId` is the configured one, or the URL the player requested the master manifest at, without its query string. A configured string names every source the core plays; a player that plays several videos configures a function instead, `swarmId: ({ manifestUrl, requestedUrl }) => videoIdOf(requestedUrl)`, which the core calls once for each source with that URL, without and with its query, and the server applies the same function. The `streamId` tells the stream from the content's other streams, and by default comes from its place in the manifest:
