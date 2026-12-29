@@ -39,6 +39,7 @@ rejected it is deleted.
 | [peer-ban.md](proposals/peer-ban.md)                                     | Repeated downloads from a peer whose bytes failed                 |
 | [ice-gathering-early-end.md](proposals/ice-gathering-early-end.md)       | A 5 s wait per swarm join where ICE gathering never completes     |
 | [segment-url-fingerprint.md](proposals/segment-url-fingerprint.md)       | Wrong bytes from peers that hold other content under one identity |
+| [hls-pathway-identity.md](proposals/hls-pathway-identity.md)             | One swarm per pathway, and no P2P for clones, with HLS steering   |
 
 ## Keeping these current
 
