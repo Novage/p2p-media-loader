@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use when preparing a release or a pre-release of the packages — the order of the checks and the release tests, the documents to review, the peer-protocol version, the package version, the pull request description, how a tag publishes the packages to npm and the API documentation to GitHub Pages, and the check of the published documentation.
+description: Use when preparing a release or a pre-release of the packages — the order of the checks and the release tests, the documents to review, the peer-protocol version, the package version and the API documentation links, the pull request description, how a tag publishes the packages to npm and the API documentation to GitHub Pages, and the check of the published documentation.
 ---
 
 # Release
@@ -61,6 +61,12 @@ The release branch sets the version that the tag will have. For a release
   It makes the start of each peer ID that the tracker sees (`-PM0501-` for
   5.1.0). The `-PM0500-` peer IDs in the tests are fixtures of a remote peer;
   do not change them.
+- For a major or a minor release, the links to the API documentation:
+  `docs/vX.Y` in place of the last one, in [README.md](../../../README.md) and
+  [FAQ.md](../../../FAQ.md). Find them with `git grep -n "docs/v"`. They name
+  the version, not `docs/latest`, because the README of an old version stays
+  on npm and at its tag. A link points to a page that the tag publishes
+  (step 7). A patch release keeps the links.
 
 Do not change a mention of an earlier version that tells its history: the
 entries of CHANGELOG.md and MIGRATION.md, the specs, the proposals and the
@@ -107,9 +113,8 @@ when the person asks for that release.
    affect the packages on npm.
 2. The run that it started, "Deploy static content to Pages", passed. Find it
    with `gh run list --branch gh-pages`.
-3. `https://novage.github.io/p2p-media-loader/docs/vX.Y/` and
-   `docs/latest/` load. The links in [README.md](../../../README.md) and
-   [FAQ.md](../../../FAQ.md) go to `docs/latest/`.
+3. `https://novage.github.io/p2p-media-loader/docs/vX.Y/`, `docs/latest/` and
+   both links of step 5 load.
 
 If `publish_docs` or the deploy failed, read the log, and run only the failed
 jobs again with `gh run rerun <run-id> --failed`. This does not publish to npm
