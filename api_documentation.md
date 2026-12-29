@@ -1584,7 +1584,61 @@ const audioGroupOf = ({ runtimeId, manifest }: StreamIdBuilderContext) => {
 };
 ```
 
-The stream ID must be deterministic and identical across all peers of a swarm, and **every distinct stream must map to a distinct ID**. Build it from properties every viewer reads alike — not `bitrate`, which an origin may recompute per request — and from enough of them: resolution alone collides on ladders with several bitrates at the same resolution. The core does not check this: two different streams with one ID are one swarm, and their peers exchange segments of the wrong stream. One rendition listed twice, for two CDNs, may take one ID: viewers on the two copies then share one swarm. A failover from one copy to the other in one player is not tested with a shared ID (see `KNOWN-ISSUES.md`). A builder that returns no usable ID fails the stream's registration (reported through the `onStreamRegistrationError` core event), and the stream plays without P2P. The builder cannot be changed at runtime. Clients can also observe each registered stream's `streamId` and `infoHash` through the `onStreamAdded` core event.
+The stream ID must be deterministic and identical across all peers of a swarm, and **every distinct stream must map to a distinct ID**. Build it from properties every viewer reads alike — not `bitrate`, which an origin may recompute per request — and from enough of them: resolution alone collides on ladders with several bitrates at the same resolution. The core does not check this: two different streams with one ID are one swarm, and their peers exchange segments of the wrong stream. One rendition listed twice, for two CDNs, may take one ID: viewers on the two copies then share one swarm. See [Sharing P2P between CDNs](#sharing-p2p-between-cdns-hls-content-steering). A failover from one copy to the other in one player is not tested with a shared ID (see `KNOWN-ISSUES.md`). A builder that returns no usable ID fails the stream's registration (reported through the `onStreamRegistrationError` core event), and the stream plays without P2P. The builder cannot be changed at runtime. Clients can also observe each registered stream's `streamId` and `infoHash` through the `onStreamAdded` core event.
+
+## Sharing P2P between CDNs (HLS content steering)
+
+An HLS master with content steering lists each quality once for each pathway, normally one pathway for each CDN. By default the core gives each copy its own swarm, because HLS does not promise that two pathways serve the same files. Viewers whom the steering server sends to different pathways then do not share, and each pathway loads its own copies from its CDN. The same is true for a master that lists each quality twice for failover, without steering.
+
+If your pathways serve **the same files**, a `streamIdBuilder` can give the copies one stream ID, and so one swarm. HTTP downloads still use the pathway that the player chose. The loss without it is small in large swarms and large in small ones: at best 88 % instead of 94 % from peers with 16 viewers of a quality on two pathways, and none instead of 50 % with two viewers.
+
+### Check that the files are the same
+
+Every pathway must have, for each quality and each audio rendition:
+
+- **the same bytes** in each segment. Two encoders, or two packagers with different settings, do not give this. One origin behind two CDNs does;
+- **the same segment boundaries, and the same media sequence number for the same segment**. On a live stream, compare the playlists of two pathways at the same moment: the same file must have the same number, counted from `#EXT-X-MEDIA-SEQUENCE`.
+
+The core does not check this. If the files differ, peers send each other wrong segments, and the player can fail to decode them or show the wrong picture. A [`validateP2PSegment`](#validating-segments) can detect such segments.
+
+### Configure the builder
+
+Where the pathways differ only in the host, name each stream by the path of its playlist:
+
+```text
+#EXT-X-CONTENT-STEERING:SERVER-URI="https://steering.example.com/show",PATHWAY-ID="A"
+#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080,PATHWAY-ID="A"
+https://cdn-a.example.com/show/1080p.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720,PATHWAY-ID="A"
+https://cdn-a.example.com/show/720p.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080,PATHWAY-ID="B"
+https://cdn-b.example.com/show/1080p.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720,PATHWAY-ID="B"
+https://cdn-b.example.com/show/720p.m3u8
+```
+
+```typescript
+import type { CoreConfig } from "p2p-media-loader-core";
+
+// The engine's `core` configuration. Both 1080p playlists get the ID
+// "main-/show/1080p.m3u8", and both 720p playlists "main-/show/720p.m3u8".
+const config: CoreConfig = {
+  streamIdBuilder: ({ streamType, runtimeId }) =>
+    `${streamType}-${new URL(runtimeId).pathname}`,
+};
+```
+
+- **Different qualities must have different paths.** If only the query or the host tells two qualities apart, this builder gives them one ID, and their viewers exchange wrong segments.
+- **The path must be the same for every viewer.** Leave out a part that is signed or made for each viewer, or that names the CDN.
+- **Where the paths of the pathways have nothing in common,** name each stream by its properties, as `streamIdOf` in [Predicting swarm infohashes on a server](#predicting-swarm-infohashes-on-a-server) does. No two qualities of one pathway may then have the same properties.
+- **Give every viewer the builder at the same time.** Viewers without it have other stream IDs and are in other swarms.
+
+The pathways do not need the same number of qualities: a quality that only one pathway has keeps a swarm of its own.
+
+### Limitations
+
+- **Pathway clones are not joined.** A steering server can add a pathway that the master does not list (`PATHWAY-CLONES`). The core does not read the steering server's answer, so it does not know the playlists of a clone, and they play without P2P. A `streamIdBuilder` does not change that. The exception is a clone that changes only query parameters: it shares the swarm of the pathway it copies. To have P2P on every CDN, list each one in the master.
+- **A move between pathways during playback is not tested** with a shared stream ID. From the code, segments that are already stored are used again, but the player connects to its peers again, and for up to 30 seconds it can be in the swarm twice (see [`KNOWN-ISSUES.md`](https://github.com/Novage/p2p-media-loader/blob/main/KNOWN-ISSUES.md)). Test a move with your player before you use this in production. In Shaka Player, also check that P2P continues after a move: Shaka can take segments from a pathway whose playlist it has not loaded, and the core does not know those.
 
 ## Validating segments
 

@@ -142,20 +142,25 @@ The tests themselves are in
 
 - **HLS content steering splits a rendition into one swarm per pathway.** A
   steered master lists each rendition once for each pathway (`PATHWAY-ID`),
-  under a different URI, and the core counts a playlist once only where its
-  URI repeats exactly: the 1080p of pathway A is `main0` and that of pathway B
-  `main2`, two swarms. A steering server divides the viewers between the
-  pathways all the time, so with two equal pathways about half of the P2P
-  share is lost; redundant variants for failover split the same way, but only
-  after a failover. Playback is not affected. Not fixed because counting the
-  index within each pathway is right only if every pathway lists the same
-  renditions in the same order, which is not checked; where it does not hold,
-  that count would give wrong bytes. An integrator can join the pathways with a
-  `streamIdBuilder` that names each rendition by its properties (see the
-  overlap after a switch below). Older than the stream ID change: pathway
-  clones (`PATHWAY-CLONES` in the steering manifest) give media playlist URLs
-  the master never named, so their streams are anonymous and get no P2P
-  beside other streams.
+  under a different URI, and the core counts a playlist once only where its URI
+  repeats exactly: the 1080p of pathway A is `main0` and that of pathway B
+  `main2`, two swarms. A steering server can divide the viewers between the
+  pathways all the time, and each swarm then takes its own copies from the CDN:
+  with two pathways, about twice as many. The P2P share falls little in large
+  swarms and much in small ones: in the ideal case, where a swarm takes one
+  copy of each segment, from 94 % to 88 % with 16 viewers of a rendition, and
+  from 50 % to none with two. Redundant variants for failover split the same
+  way, but only after a failover. Playback is not affected. Not fixed because
+  counting the index within each pathway is right only if every pathway lists
+  the same renditions in the same order, which is not checked; where it does
+  not hold, that count would give wrong bytes. An integrator can join the
+  pathways with a `streamIdBuilder` that names each rendition by its properties
+  (see the overlap after a switch below). Older than the stream ID change:
+  pathway clones (`PATHWAY-CLONES` in the steering manifest) give media
+  playlist URLs the master never named, so their streams are anonymous and get
+  no P2P beside other streams, except where a clone changes only the query,
+  which still matches the parent's URL. A design for both is in
+  [specs/proposals/hls-pathway-identity.md](specs/proposals/hls-pathway-identity.md).
 - **One rendition under two playlist URLs and one stream ID: a failover has
   an untested 30 s overlap.** A `streamIdBuilder` may give one ID to one
   rendition listed twice, for two CDNs; one master under a configured
