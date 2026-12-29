@@ -177,7 +177,7 @@ requests. Structure only; the core does the interpretation.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">type</span> <span class="tsd-kind-type-alias">ParsedManifest</span> <span class="tsd-signature-symbol">=</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#protocol">protocol</a><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ManifestProtocol.html" class="tsd-signature-type tsd-kind-type-alias">ManifestProtocol</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#url">url</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#requestedurl">requestedUrl</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#streams">streams</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ParsedStream.html" class="tsd-signature-type tsd-kind-type-alias">ParsedStream</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#excludedplaylists">excludedPlaylists</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#nonstreamsegments">nonStreamSegments</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-keyword">readonly</span> <a href="p2p-media-loader-core.p2p-media-loader-core.SegmentLocation.html" class="tsd-signature-type tsd-kind-type-alias">SegmentLocation</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#clock">clock</a><span class="tsd-signature-symbol">?:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ManifestClock.html" class="tsd-signature-type tsd-kind-type-alias">ManifestClock</a><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L167">manifest/types.ts:167</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L175">manifest/types.ts:175</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -202,14 +202,14 @@ requests. Structure only; the core does the interpretation.</p>
 <div class="tsd-comment tsd-typography"><p>The manifest's protocol. The core derives segment identity and lays out the timeline by it.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L169">manifest/types.ts:169</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L177">manifest/types.ts:177</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="url"><code class="tsd-tag">Readonly</code><span>url</span><a href="#url" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>The URL the manifest was fetched from, after redirects.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L171">manifest/types.ts:171</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L179">manifest/types.ts:179</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="requestedurl"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>requested<wbr/>Url</span><a href="#requestedurl" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">requestedUrl</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -219,14 +219,14 @@ one a stream is known by; the response URL only says where this viewer's
 copy came from, and a CDN may answer every request from somewhere else.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L178">manifest/types.ts:178</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L186">manifest/types.ts:186</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="streams"><code class="tsd-tag">Readonly</code><span>streams</span><a href="#streams" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">streams</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ParsedStream.html" class="tsd-signature-type tsd-kind-type-alias">ParsedStream</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Every video and audio stream the manifest declares or describes.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L180">manifest/types.ts:180</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L188">manifest/types.ts:188</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="excludedplaylists"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>excluded<wbr/>Playlists</span><a href="#excludedplaylists" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">excludedPlaylists</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
@@ -237,7 +237,7 @@ registry ignores one that arrives at these rather than registering it as
 a stream of its own. An MPD names nothing that arrives later.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L188">manifest/types.ts:188</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L196">manifest/types.ts:196</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="nonstreamsegments"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>non<wbr/>Stream<wbr/>Segments</span><a href="#nonstreamsegments" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">nonStreamSegments</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-keyword">readonly</span> <a href="p2p-media-loader-core.p2p-media-loader-core.SegmentLocation.html" class="tsd-signature-type tsd-kind-type-alias">SegmentLocation</a><span class="tsd-signature-symbol">[]</span></div>
@@ -252,7 +252,7 @@ MPD replaces the last. An HLS playlist that is no stream arrives on its
 own and carries its segments as a stream the registry ignores.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L200">manifest/types.ts:200</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L208">manifest/types.ts:208</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="clock"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>clock</span><a href="#clock" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">clock</span><span class="tsd-signature-symbol">?:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ManifestClock.html" class="tsd-signature-type tsd-kind-type-alias">ManifestClock</a></div>
@@ -264,7 +264,7 @@ clock it was computed with, and it grows between refreshes. See
 specs/manifest-registry.md, &quot;Segments computed from the clock&quot;.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/manifest/types.ts#L209">manifest/types.ts:209</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/manifest/types.ts#L217">manifest/types.ts:217</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

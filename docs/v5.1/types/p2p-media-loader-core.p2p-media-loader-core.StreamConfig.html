@@ -175,7 +175,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">type</span> <span class="tsd-kind-type-alias">StreamConfig</span> <span class="tsd-signature-symbol">=</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#isp2puploaddisabled">isP2PUploadDisabled</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#isp2pdisabled">isP2PDisabled</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#urgentbufferthreshold">urgentBufferThreshold</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httpdownloadtimewindow">httpDownloadTimeWindow</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httpdownloadinitialtimeoutms">httpDownloadInitialTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pdownloadtimewindow">p2pDownloadTimeWindow</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#simultaneoushttpdownloads">simultaneousHttpDownloads</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#simultaneousp2pdownloads">simultaneousP2PDownloads</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webrtcmaxmessagesize">webRtcMaxMessageSize</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pnotreceivingbytestimeoutms">p2pNotReceivingBytesTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pmaxsegmentsize">p2pMaxSegmentSize</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pinactiveloaderdestroytimeoutms">p2pInactiveLoaderDestroyTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httpnotreceivingbytestimeoutms">httpNotReceivingBytesTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httpfirstbytetimeoutms">httpFirstByteTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httperrorretries">httpErrorRetries</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2perrorretries">p2pErrorRetries</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#announcetrackers">announceTrackers</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#rtcconfig">rtcConfig</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RTCConfiguration</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#swarmid">swarmId</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> (<span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">context</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.SwarmIdContext.html" class="tsd-signature-type tsd-kind-type-alias">SwarmIdContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span>)<span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#streamidbuilder">streamIdBuilder</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">context</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.StreamIdBuilderContext.html" class="tsd-signature-type tsd-kind-type-alias">StreamIdBuilderContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#segmentfilter">segmentFilter</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">context</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.SegmentFilterContext.html" class="tsd-signature-type tsd-kind-type-alias">SegmentFilterContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#validatep2psegment">validateP2PSegment</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">byteRange</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ByteRange.html" class="tsd-signature-type tsd-kind-type-alias">ByteRange</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ArrayBuffer</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#validatehttpsegment">validateHTTPSegment</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">byteRange</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ByteRange.html" class="tsd-signature-type tsd-kind-type-alias">ByteRange</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ArrayBuffer</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#httprequestsetup">httpRequestSetup</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">segmentUrl</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">segmentByteRange</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ByteRange.html" class="tsd-signature-type tsd-kind-type-alias">ByteRange</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">requestAbortSignal</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">AbortSignal</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">requestByteRange</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">start</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">end</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Request</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pmaxpeers">p2pMaxPeers</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pchurnmaxpeersmultiplier">p2pChurnMaxPeersMultiplier</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pchurncleanupintervalms">p2pChurnCleanupIntervalMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#p2pchurngraceperiodms">p2pChurnGracePeriodMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webrtcofferscount">webRtcOffersCount</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webrtcoffertimeoutms">webRtcOfferTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webrtcicegatheringtimeoutms">webRtcIceGatheringTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webrtcconnectiontimeoutms">webRtcConnectionTimeoutMs</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L346">types.ts:346</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L346">types.ts:346</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -227,12 +227,12 @@ If <code>true</code>, the stream will only download segments and will not upload
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default">Default<a href="#default" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">isP2PUploadDisabled</span><span class="hl-1">: </span><span class="hl-5">false</span>
+<h4 class="tsd-anchor-link" id="default">Default<a href="#default" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">isP2PUploadDisabled</span><span class="hl-1">: </span><span class="hl-5">false</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L356">types.ts:356</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L356">types.ts:356</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="isp2pdisabled"><span>is<wbr/>P2<wbr/>P<wbr/>Disabled</span><a href="#isp2pdisabled" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">isP2PDisabled</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -240,12 +240,12 @@ If <code>true</code>, the stream will only download segments and will not upload
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-1">Default<a href="#default-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">isP2PDisabled</span><span class="hl-1">: </span><span class="hl-5">false</span>
+<h4 class="tsd-anchor-link" id="default-1">Default<a href="#default-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">isP2PDisabled</span><span class="hl-1">: </span><span class="hl-5">false</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L365">types.ts:365</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L365">types.ts:365</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="urgentbufferthreshold"><span>urgent<wbr/>Buffer<wbr/>Threshold</span><a href="#urgentbufferthreshold" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">urgentBufferThreshold</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></div>
@@ -256,7 +256,7 @@ request is ever urgent.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-2">Default<a href="#default-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">urgentBufferThreshold</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-2">Default<a href="#default-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">urgentBufferThreshold</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 <ul>
@@ -278,7 +278,7 @@ player reported (1 before any), so at 2× it takes twice the buffer.</li>
 </ul>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L393">types.ts:393</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L393">types.ts:393</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="httpdownloadtimewindow"><span>http<wbr/>Download<wbr/>Time<wbr/>Window</span><a href="#httpdownloadtimewindow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpDownloadTimeWindow</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -297,12 +297,12 @@ does not have the requested segments available to share via P2P.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-3">Default<a href="#default-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">httpDownloadTimeWindow</span><span class="hl-1">: </span><span class="hl-14">30</span>
+<h4 class="tsd-anchor-link" id="default-3">Default<a href="#default-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">httpDownloadTimeWindow</span><span class="hl-1">: </span><span class="hl-14">30</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L416">types.ts:416</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L416">types.ts:416</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="httpdownloadinitialtimeoutms"><span>http<wbr/>Download<wbr/>Initial<wbr/>Timeout<wbr/>Ms</span><a href="#httpdownloadinitialtimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpDownloadInitialTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -314,12 +314,12 @@ If set to <code>0</code>, the HTTP fallback will occur immediately.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-4">Default<a href="#default-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">httpDownloadInitialTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">0</span>
+<h4 class="tsd-anchor-link" id="default-4">Default<a href="#default-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">httpDownloadInitialTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">0</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L430">types.ts:430</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L430">types.ts:430</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pdownloadtimewindow"><span>p2p<wbr/>Download<wbr/>Time<wbr/>Window</span><a href="#p2pdownloadtimewindow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pDownloadTimeWindow</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -332,12 +332,12 @@ never played. A mobile app, or a long film, may lower it.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-5">Default<a href="#default-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pDownloadTimeWindow</span><span class="hl-1">: </span><span class="hl-14">6000</span>
+<h4 class="tsd-anchor-link" id="default-5">Default<a href="#default-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pDownloadTimeWindow</span><span class="hl-1">: </span><span class="hl-14">6000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L447">types.ts:447</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L447">types.ts:447</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="simultaneoushttpdownloads"><span>simultaneous<wbr/>Http<wbr/>Downloads</span><a href="#simultaneoushttpdownloads" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">simultaneousHttpDownloads</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -345,12 +345,12 @@ never played. A mobile app, or a long film, may lower it.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-6">Default<a href="#default-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">simultaneousHttpDownloads</span><span class="hl-1">: </span><span class="hl-14">2</span>
+<h4 class="tsd-anchor-link" id="default-6">Default<a href="#default-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">simultaneousHttpDownloads</span><span class="hl-1">: </span><span class="hl-14">2</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L457">types.ts:457</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L457">types.ts:457</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="simultaneousp2pdownloads"><span>simultaneous<wbr/>P2<wbr/>P<wbr/>Downloads</span><a href="#simultaneousp2pdownloads" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">simultaneousP2PDownloads</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -358,12 +358,12 @@ never played. A mobile app, or a long film, may lower it.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-7">Default<a href="#default-7" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">simultaneousP2PDownloads</span><span class="hl-1">: </span><span class="hl-14">3</span>
+<h4 class="tsd-anchor-link" id="default-7">Default<a href="#default-7" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">simultaneousP2PDownloads</span><span class="hl-1">: </span><span class="hl-14">3</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L467">types.ts:467</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L467">types.ts:467</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webrtcmaxmessagesize"><span>web<wbr/>Rtc<wbr/>Max<wbr/>Message<wbr/>Size</span><a href="#webrtcmaxmessagesize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webRtcMaxMessageSize</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -371,12 +371,12 @@ never played. A mobile app, or a long film, may lower it.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-8">Default<a href="#default-8" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">webRtcMaxMessageSize</span><span class="hl-1">: </span><span class="hl-14">64</span><span class="hl-1"> * </span><span class="hl-14">1024</span><span class="hl-1"> - </span><span class="hl-14">1</span>
+<h4 class="tsd-anchor-link" id="default-8">Default<a href="#default-8" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">webRtcMaxMessageSize</span><span class="hl-1">: </span><span class="hl-14">64</span><span class="hl-1"> * </span><span class="hl-14">1024</span><span class="hl-1"> - </span><span class="hl-14">1</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L477">types.ts:477</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L477">types.ts:477</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pnotreceivingbytestimeoutms"><span>p2p<wbr/>Not<wbr/>Receiving<wbr/>Bytes<wbr/>Timeout<wbr/>Ms</span><a href="#p2pnotreceivingbytestimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pNotReceivingBytesTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -384,12 +384,12 @@ never played. A mobile app, or a long film, may lower it.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-9">Default<a href="#default-9" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pNotReceivingBytesTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">2000</span>
+<h4 class="tsd-anchor-link" id="default-9">Default<a href="#default-9" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pNotReceivingBytesTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">2000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L487">types.ts:487</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L487">types.ts:487</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pmaxsegmentsize"><span>p2p<wbr/>Max<wbr/>Segment<wbr/>Size</span><a href="#p2pmaxsegmentsize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pMaxSegmentSize</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -404,12 +404,12 @@ are larger.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-10">Default<a href="#default-10" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pMaxSegmentSize</span><span class="hl-1">: </span><span class="hl-14">256</span><span class="hl-1"> * </span><span class="hl-14">1024</span><span class="hl-1"> * </span><span class="hl-14">1024</span>
+<h4 class="tsd-anchor-link" id="default-10">Default<a href="#default-10" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pMaxSegmentSize</span><span class="hl-1">: </span><span class="hl-14">256</span><span class="hl-1"> * </span><span class="hl-14">1024</span><span class="hl-1"> * </span><span class="hl-14">1024</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L504">types.ts:504</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L504">types.ts:504</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pinactiveloaderdestroytimeoutms"><span>p2p<wbr/>Inactive<wbr/>Loader<wbr/>Destroy<wbr/>Timeout<wbr/>Ms</span><a href="#p2pinactiveloaderdestroytimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pInactiveLoaderDestroyTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -417,12 +417,12 @@ are larger.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-11">Default<a href="#default-11" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pInactiveLoaderDestroyTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">30</span><span class="hl-1"> * </span><span class="hl-14">1000</span>
+<h4 class="tsd-anchor-link" id="default-11">Default<a href="#default-11" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pInactiveLoaderDestroyTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">30</span><span class="hl-1"> * </span><span class="hl-14">1000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L514">types.ts:514</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L514">types.ts:514</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="httpnotreceivingbytestimeoutms"><span>http<wbr/>Not<wbr/>Receiving<wbr/>Bytes<wbr/>Timeout<wbr/>Ms</span><a href="#httpnotreceivingbytestimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpNotReceivingBytesTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -432,12 +432,12 @@ the headers has a limit of its own, <code>httpFirstByteTimeoutMs</code>.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-12">Default<a href="#default-12" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">httpNotReceivingBytesTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">3000</span>
+<h4 class="tsd-anchor-link" id="default-12">Default<a href="#default-12" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">httpNotReceivingBytesTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">3000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L526">types.ts:526</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L526">types.ts:526</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="httpfirstbytetimeoutms"><span>http<wbr/>First<wbr/>Byte<wbr/>Timeout<wbr/>Ms</span><a href="#httpfirstbytetimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpFirstByteTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -448,12 +448,12 @@ not started is not a transfer that stalled.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-13">Default<a href="#default-13" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">httpFirstByteTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">10000</span>
+<h4 class="tsd-anchor-link" id="default-13">Default<a href="#default-13" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">httpFirstByteTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">10000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L539">types.ts:539</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L539">types.ts:539</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="httperrorretries"><span>http<wbr/>Error<wbr/>Retries</span><a href="#httperrorretries" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpErrorRetries</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -470,12 +470,12 @@ peer's failure then ends the player's request.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-14">Default<a href="#default-14" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">httpErrorRetries</span><span class="hl-1">: </span><span class="hl-14">3</span>
+<h4 class="tsd-anchor-link" id="default-14">Default<a href="#default-14" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">httpErrorRetries</span><span class="hl-1">: </span><span class="hl-14">3</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L559">types.ts:559</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L559">types.ts:559</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2perrorretries"><span>p2p<wbr/>Error<wbr/>Retries</span><a href="#p2perrorretries" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pErrorRetries</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -483,12 +483,12 @@ peer's failure then ends the player's request.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-15">Default<a href="#default-15" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pErrorRetries</span><span class="hl-1">: </span><span class="hl-14">3</span>
+<h4 class="tsd-anchor-link" id="default-15">Default<a href="#default-15" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pErrorRetries</span><span class="hl-1">: </span><span class="hl-14">3</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L569">types.ts:569</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L569">types.ts:569</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="announcetrackers"><span>announce<wbr/>Trackers</span><a href="#announcetrackers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">announceTrackers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
@@ -503,7 +503,7 @@ The stream is announced to every tracker in the list.</p>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L585">types.ts:585</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L585">types.ts:585</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="rtcconfig"><span>rtc<wbr/>Config</span><a href="#rtcconfig" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">rtcConfig</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RTCConfiguration</span></div>
@@ -515,12 +515,12 @@ This configuration specifies the STUN/TURN servers used by WebRTC to establish c
 <h4 class="tsd-anchor-link" id="see">See<a href="#see" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/RTCConfiguration">https://developer.mozilla.org/en-US/docs/Web/API/RTCConfiguration</a></p>
 </div>
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-17">Default<a href="#default-17" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="json"><span class="hl-1">{</span><br/><span class="hl-1">  </span><span class="hl-20">&quot;rtcConfig&quot;</span><span class="hl-1">: {</span><br/><span class="hl-1">    </span><span class="hl-20">&quot;iceServers&quot;</span><span class="hl-1">: [</span><br/><span class="hl-1">      { </span><span class="hl-20">&quot;urls&quot;</span><span class="hl-1">: </span><span class="hl-2">&quot;stun:stun.l.google.com:19302&quot;</span><span class="hl-1"> },</span><br/><span class="hl-1">      { </span><span class="hl-20">&quot;urls&quot;</span><span class="hl-1">: </span><span class="hl-2">&quot;stun:global.stun.twilio.com:3478&quot;</span><span class="hl-1"> }</span><br/><span class="hl-1">    ]</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">}</span>
+<h4 class="tsd-anchor-link" id="default-17">Default<a href="#default-17" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="json"><span class="hl-1">{</span><br/><span class="hl-1">  </span><span class="hl-21">&quot;rtcConfig&quot;</span><span class="hl-1">: {</span><br/><span class="hl-1">    </span><span class="hl-21">&quot;iceServers&quot;</span><span class="hl-1">: [</span><br/><span class="hl-1">      { </span><span class="hl-21">&quot;urls&quot;</span><span class="hl-1">: </span><span class="hl-2">&quot;stun:stun.l.google.com:19302&quot;</span><span class="hl-1"> },</span><br/><span class="hl-1">      { </span><span class="hl-21">&quot;urls&quot;</span><span class="hl-1">: </span><span class="hl-2">&quot;stun:global.stun.twilio.com:3478&quot;</span><span class="hl-1"> }</span><br/><span class="hl-1">    ]</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">}</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L605">types.ts:605</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L605">types.ts:605</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="swarmid"><code class="tsd-tag">Optional</code><span>swarm<wbr/>Id</span><a href="#swarmid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">swarmId</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> (<span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">context</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.SwarmIdContext.html" class="tsd-signature-type tsd-kind-type-alias">SwarmIdContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span>)</div>
@@ -555,7 +555,7 @@ from it once, when a stream is registered.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-18">Default<a href="#default-18" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">swarmId</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-18">Default<a href="#default-18" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">swarmId</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 </div>
@@ -565,7 +565,7 @@ from it once, when a stream is registered.</p>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L658">types.ts:658</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L658">types.ts:658</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="streamidbuilder"><code class="tsd-tag">Optional</code><span>stream<wbr/>Id<wbr/>Builder</span><a href="#streamidbuilder" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">streamIdBuilder</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">context</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.StreamIdBuilderContext.html" class="tsd-signature-type tsd-kind-type-alias">StreamIdBuilderContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></div>
@@ -611,7 +611,7 @@ place in the manifest.</p>
 </li></ul></li></ul></div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-19">Default<a href="#default-19" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">streamIdBuilder</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-19">Default<a href="#default-19" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">streamIdBuilder</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 </div>
@@ -621,7 +621,7 @@ place in the manifest.</p>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L715">types.ts:715</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L715">types.ts:715</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="segmentfilter"><code class="tsd-tag">Optional</code><span>segment<wbr/>Filter</span><a href="#segmentfilter" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">segmentFilter</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">context</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.SegmentFilterContext.html" class="tsd-signature-type tsd-kind-type-alias">SegmentFilterContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">boolean</span></div>
@@ -649,7 +649,7 @@ streams (see specs/segment-identity.md).</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-20">Default<a href="#default-20" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">segmentFilter</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-20">Default<a href="#default-20" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">segmentFilter</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 </div>
@@ -659,7 +659,7 @@ streams (see specs/segment-identity.md).</p>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L759">types.ts:759</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L759">types.ts:759</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="validatep2psegment"><code class="tsd-tag">Optional</code><span>validate<wbr/>P2<wbr/>P<wbr/>Segment</span><a href="#validatep2psegment" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">validateP2PSegment</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">byteRange</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ByteRange.html" class="tsd-signature-type tsd-kind-type-alias">ByteRange</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ArrayBuffer</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></div>
@@ -697,12 +697,12 @@ timeout ends the download, and the player waits for it.</p>
 </li></ul></li></ul></div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-21">Default<a href="#default-21" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">validateP2PSegment</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-21">Default<a href="#default-21" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">validateP2PSegment</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L785">types.ts:785</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L785">types.ts:785</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="validatehttpsegment"><code class="tsd-tag">Optional</code><span>validate<wbr/>HTTP<wbr/>Segment</span><a href="#validatehttpsegment" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">validateHTTPSegment</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">byteRange</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ByteRange.html" class="tsd-signature-type tsd-kind-type-alias">ByteRange</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ArrayBuffer</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></div>
@@ -748,12 +748,12 @@ timeout ends the download, and the player waits for it.</p>
 </li></ul></li></ul></div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-22">Default<a href="#default-22" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">validateHTTPSegment</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-22">Default<a href="#default-22" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">validateHTTPSegment</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L824">types.ts:824</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L824">types.ts:824</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="httprequestsetup"><code class="tsd-tag">Optional</code><span>http<wbr/>Request<wbr/>Setup</span><a href="#httprequestsetup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">httpRequestSetup</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">segmentUrl</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">segmentByteRange</span><span class="tsd-signature-symbol">:</span> <a href="p2p-media-loader-core.p2p-media-loader-core.ByteRange.html" class="tsd-signature-type tsd-kind-type-alias">ByteRange</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">requestAbortSignal</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">AbortSignal</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">requestByteRange</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">start</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">end</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Request</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">&gt;</span></div>
@@ -785,12 +785,12 @@ timeout ends the download, and the player waits for it.</p>
 </li></ul></li></ul></div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-23">Default<a href="#default-23" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">httpRequestSetup</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
+<h4 class="tsd-anchor-link" id="default-23">Default<a href="#default-23" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">httpRequestSetup</span><span class="hl-1">: </span><span class="hl-5">undefined</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L843">types.ts:843</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L843">types.ts:843</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pmaxpeers"><span>p2p<wbr/>Max<wbr/>Peers</span><a href="#p2pmaxpeers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pMaxPeers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -800,12 +800,12 @@ and cease requesting new peers from the tracker until the connection count drops
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-24">Default<a href="#default-24" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pMaxPeers</span><span class="hl-1">: </span><span class="hl-14">50</span>
+<h4 class="tsd-anchor-link" id="default-24">Default<a href="#default-24" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pMaxPeers</span><span class="hl-1">: </span><span class="hl-14">50</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L860">types.ts:860</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L860">types.ts:860</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pchurnmaxpeersmultiplier"><span>p2p<wbr/>Churn<wbr/>Max<wbr/>Peers<wbr/>Multiplier</span><a href="#p2pchurnmaxpeersmultiplier" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pChurnMaxPeersMultiplier</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -815,12 +815,12 @@ and a background cleanup process will periodically prune the worst-performing pe
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-25">Default<a href="#default-25" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pChurnMaxPeersMultiplier</span><span class="hl-1">: </span><span class="hl-14">1.5</span>
+<h4 class="tsd-anchor-link" id="default-25">Default<a href="#default-25" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pChurnMaxPeersMultiplier</span><span class="hl-1">: </span><span class="hl-14">1.5</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L872">types.ts:872</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L872">types.ts:872</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pchurncleanupintervalms"><span>p2p<wbr/>Churn<wbr/>Cleanup<wbr/>Interval<wbr/>Ms</span><a href="#p2pchurncleanupintervalms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pChurnCleanupIntervalMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -830,12 +830,12 @@ A value below 1000 is treated as 1000.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-26">Default<a href="#default-26" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pChurnCleanupIntervalMs</span><span class="hl-1">: </span><span class="hl-14">30000</span>
+<h4 class="tsd-anchor-link" id="default-26">Default<a href="#default-26" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pChurnCleanupIntervalMs</span><span class="hl-1">: </span><span class="hl-14">30000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L884">types.ts:884</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L884">types.ts:884</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="p2pchurngraceperiodms"><span>p2p<wbr/>Churn<wbr/>Grace<wbr/>Period<wbr/>Ms</span><a href="#p2pchurngraceperiodms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">p2pChurnGracePeriodMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -845,12 +845,12 @@ allowing them time to establish connections and prove their bandwidth.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-27">Default<a href="#default-27" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">p2pChurnGracePeriodMs</span><span class="hl-1">: </span><span class="hl-14">15000</span>
+<h4 class="tsd-anchor-link" id="default-27">Default<a href="#default-27" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">p2pChurnGracePeriodMs</span><span class="hl-1">: </span><span class="hl-14">15000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L896">types.ts:896</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L896">types.ts:896</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webrtcofferscount"><span>web<wbr/>Rtc<wbr/>Offers<wbr/>Count</span><a href="#webrtcofferscount" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webRtcOffersCount</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -864,12 +864,12 @@ limit sends no offers, and neither does a value of 0.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-28">Default<a href="#default-28" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">webRtcOffersCount</span><span class="hl-1">: </span><span class="hl-14">5</span>
+<h4 class="tsd-anchor-link" id="default-28">Default<a href="#default-28" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">webRtcOffersCount</span><span class="hl-1">: </span><span class="hl-14">5</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L912">types.ts:912</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L912">types.ts:912</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webrtcoffertimeoutms"><span>web<wbr/>Rtc<wbr/>Offer<wbr/>Timeout<wbr/>Ms</span><a href="#webrtcoffertimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webRtcOfferTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -877,12 +877,12 @@ limit sends no offers, and neither does a value of 0.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-29">Default<a href="#default-29" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">webRtcOfferTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">50000</span>
+<h4 class="tsd-anchor-link" id="default-29">Default<a href="#default-29" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">webRtcOfferTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">50000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L922">types.ts:922</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L922">types.ts:922</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webrtcicegatheringtimeoutms"><span>web<wbr/>Rtc<wbr/>Ice<wbr/>Gathering<wbr/>Timeout<wbr/>Ms</span><a href="#webrtcicegatheringtimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webRtcIceGatheringTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -890,12 +890,12 @@ limit sends no offers, and neither does a value of 0.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-30">Default<a href="#default-30" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">webRtcIceGatheringTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">5000</span>
+<h4 class="tsd-anchor-link" id="default-30">Default<a href="#default-30" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">webRtcIceGatheringTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">5000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L932">types.ts:932</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L932">types.ts:932</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webrtcconnectiontimeoutms"><span>web<wbr/>Rtc<wbr/>Connection<wbr/>Timeout<wbr/>Ms</span><a href="#webrtcconnectiontimeoutms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webRtcConnectionTimeoutMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -905,12 +905,12 @@ sends the answer, before the tracker delivers it to the other peer.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-default">
-<h4 class="tsd-anchor-link" id="default-31">Default<a href="#default-31" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-19">webRtcConnectionTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">15000</span>
+<h4 class="tsd-anchor-link" id="default-31">Default<a href="#default-31" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="typescript"><span class="hl-20">webRtcConnectionTimeoutMs</span><span class="hl-1">: </span><span class="hl-14">15000</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/0caa5231ed664352f38415521c14d87e891142e3/packages/p2p-media-loader-core/src/types.ts#L944">types.ts:944</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Novage/p2p-media-loader/blob/7c0a28adea87182f474efb66730b50defd89734b/packages/p2p-media-loader-core/src/types.ts#L944">types.ts:944</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
