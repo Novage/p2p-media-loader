@@ -1465,7 +1465,7 @@ In `config.xml`, Samsung
 the internet privilege and an `access` element for each server that the app
 connects to: those of the manifests, the segments and the trackers.
 
-```xml
+```html
 <tizen:privilege name="http://tizen.org/privilege/internet" />
 <access origin="https://cdn.example.com" subdomains="true"></access>
 <access origin="wss://tracker.example.com" subdomains="true"></access>

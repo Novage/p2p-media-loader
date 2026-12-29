@@ -455,6 +455,12 @@ The tests themselves are in
 
 ## Release test runs
 
+- **Short run for 5.1.1, 29 December 2026**, on `85163dc`, in Chrome, for a
+  patch with two code changes: test 1, the smoke run of the stream matrix, the
+  dash.js throughput samples, and test 15 with 5.1.0 on HLS and live DASH, all
+  passed. Two tabs in one swarm, one with HLS delta updates and one with whole
+  playlists, gave every segment the right ID and shared both ways, on HLS.js,
+  Shaka and Video.js 10. Not run: the other tests, and Safari.
 - **Fourth run of Part 1, 12–15 October 2026, partial.** Tests 1–6, 9, 12, 14,
   16, 17 and 19 passed on `35d766f` and `96f3f78`, and 13 up to the Clappr DASH
   wrapper; test 18's findings were fixed in `2d85c26`. On `8f93cc0`, in one
