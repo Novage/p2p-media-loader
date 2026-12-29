@@ -6,5 +6,19 @@
   "entryPointStrategy": "packages",
   "customCss": "typedoc/styles.css",
   "readme": "api_documentation.md",
-  "excludeInternal": true
+  "excludeInternal": true,
+  "highlightLanguages": [
+    "bash",
+    "console",
+    "css",
+    "html",
+    "javascript",
+    "json",
+    "jsonc",
+    "json5",
+    "tsx",
+    "typescript",
+    "xml",
+    "yaml"
+  ]
 }
