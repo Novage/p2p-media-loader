@@ -65,3 +65,60 @@ jobs:
       - name: Publish packages
         run: |
           pnpm publish --provenance --access public --tag ${{ env.NPM_TAG }} --no-git-checks --filter './packages/**'
+
+  # Publishes docs/vX.Y/ on GitHub Pages. The gh-pages branch keeps the
+  # documentation of every version.
+  publish_docs:
+    needs: setup_and_build
+    # Not for a pre-release.
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "lts/*"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: latest
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Generate the documentation
+        run: pnpm typedoc
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Update gh-pages
+        working-directory: ./site/docs
+        run: |
+          VERSION="${GITHUB_REF_NAME%.*}" # v5.1.1 -> v5.1
+          rm -rf "$VERSION"
+          cp -R ../../docs "$VERSION"
+          # The highest version, which a patch of an older one is not.
+          ln -sfn "$(ls -d v* | sort -V | tail -n 1)" latest
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A .
+          git diff --cached --quiet || git commit -m "$GITHUB_REF_NAME documentation"
+          git push
+
+      # A push made with GITHUB_TOKEN does not start the workflow by itself.
+      - name: Start the deploy of gh-pages
+        run: gh workflow run static.yml --ref gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
