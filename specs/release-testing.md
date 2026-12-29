@@ -575,8 +575,8 @@ These need what the assistant does not have, or a judgement it cannot make.
    access rules, and CORS settings.
 9. **Privacy settings.** Brave, private windows, and Firefox with strict
    privacy settings. Playback must continue over HTTP only.
-10. **Native apps.** Native players through the mobile library
-    ([native-apps.md](native-apps.md)) on a real Android and iOS app, in one
-    swarm with browser peers.
+10. **Native apps.** Native players through the native library
+    ([native-apps.md](native-apps.md)), with this version of the core embedded,
+    in a real Android and iOS app, in one swarm with browser peers.
 11. **Release pipeline.** A dry run of the publish workflow, which needs the
     registry credentials.
