@@ -203,10 +203,11 @@ parsers and their bundler carries each module once.
 
 ## Where standalone core is actually used
 
-The mobile library runs core in an embedded JS engine with no JavaScript player
-beside it, so core's own size is the entire payload and the protocol split
-matters most there. It embeds the HLS bundle and carries no DASH parser. See
-[native-apps.md](native-apps.md).
+The native library runs core in an embedded JS engine with no JavaScript player
+beside it. It embeds the full bundle, `p2p-media-loader-core.es.js`, because
+Media3 plays both HLS and DASH through it, and one bundle serves every platform.
+It takes the bundle that is not minified, so that stack traces in an app's log
+are readable. See [native-apps.md](native-apps.md).
 
 ## Before a release
 

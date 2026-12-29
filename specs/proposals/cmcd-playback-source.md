@@ -19,8 +19,9 @@ urgent and goes over HTTP. Such a player still plays, but it gets from peers
 only what prefetch puts in the store before it asks.
 
 That case is the local HTTP server of [native-apps.md](../native-apps.md)
-with no report from the player: a native player that fetches through the
-mobile library's local server, with nothing that reads the player. There, a player that emits CMCD (CTA-5004,
+with a player that the app cannot read. The server requires an adapter that
+reports the playback state, but an adapter for a player that does not tell its
+buffer has nothing true to report. There, a player that emits CMCD (CTA-5004,
 Common Media Client Data) already gives its buffer in the request that core
 handles. The `bl` key is the buffer length ahead of the playhead in
 milliseconds, `dl` the deadline until it drains, and `pr` the playback rate.

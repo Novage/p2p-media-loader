@@ -34,6 +34,11 @@ the same files, or a clone to serve the files of its parent. Only offline
 download requires identical segments, for streams with one stable ID. A core
 that joined them by itself could give a viewer wrong bytes.
 
+The local server of the native library makes another choice for one kind of
+clone: one with a new host joins the swarm of its parent, with no option
+([native-apps.md](../native-apps.md), "HLS content steering"). The two must agree
+if this proposal is adopted.
+
 A `streamIdBuilder` can join the pathways of the master today. It cannot join a
 clone, and the integrator must write the pairing without any check.
 

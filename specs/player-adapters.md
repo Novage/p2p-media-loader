@@ -991,7 +991,7 @@ not been tested, and each of these exercises a different part of it.
 
 ### Native players
 
-Media3 and AVPlayer reach core through the mobile library, a separate project
+Media3 and AVPlayer reach core through the native library, a separate project
 in its own repository, which runs core in an embedded JS engine: Media3
 through a data source, AVPlayer and other players through a local HTTP server.
 What belongs here is the shape core must present to it, which is the same three
