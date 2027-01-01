@@ -11,6 +11,7 @@ Table of contents:
 - [How to manually set swarm ID?](#how-to-manually-set-swarm-id)
 - [How to see that P2P is actually working?](#how-to-see-that-p2p-is-actually-working)
 - [How to debug?](#how-to-debug)
+- [Can I use P2P Media Loader in a native mobile or TV app?](#can-i-use-p2p-media-loader-in-a-native-mobile-or-tv-app)
 
 ## What is tracker?
 
@@ -189,3 +190,16 @@ localStorage.debug = "p2pml-core:*,p2pml-hlsjs:*";
 | `p2pml:diagnostics`                                                   | Turns the diagnostics ledger on, and logs its anomalies (README) |
 
 To narrow the output, name one logger, for example `localStorage.debug = 'p2pml-core:peer'`. Check the source code for all the possible log types.
+
+## Can I use P2P Media Loader in a native mobile or TV app?
+
+Yes. [P2P Media Loader Native](https://github.com/Novage/p2p-media-loader-native) is a library for native apps on Android, Google TV, iOS, macOS (Apple silicon) and tvOS. It works with Media3 ExoPlayer (HLS and MPEG-DASH), AVPlayer (HLS), and other players that play an HLS URL. [The article](https://novage.com.ua/blog/p2p-media-loader-native) shows how to add it to an app.
+
+The app and the web page share segments with each other when:
+
+- the web page uses P2P Media Loader 5 or later;
+- both use at least one tracker in common;
+- both play the same quality;
+- the stream meets the [requirements to share a stream over P2P](#what-are-the-requirements-to-share-a-stream-over-p2p), which are the same as between two web pages.
+
+For a Samsung Tizen TV web app, use the packages of this repository: see [Using P2P Media Loader in Samsung Tizen TV apps](https://github.com/Novage/p2p-media-loader/blob/main/api_documentation.md#using-p2p-media-loader-in-samsung-tizen-tv-apps).

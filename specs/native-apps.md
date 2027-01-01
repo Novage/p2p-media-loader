@@ -1,7 +1,7 @@
 # Native apps
 
 The native library is a **separate project in its own repository**,
-[P2P Media Loader Mobile](https://github.com/Novage/p2p-media-loader-mobile),
+[P2P Media Loader Native](https://github.com/Novage/p2p-media-loader-native),
 not part of this one. Its own specs are the source of truth for its design:
 
 | Its spec                | Covers                                                                            |

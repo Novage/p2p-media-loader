@@ -1,4 +1,5 @@
 - [GitHub](https://github.com/Novage/p2p-media-loader)
+- [P2P Media Loader Native](https://github.com/Novage/p2p-media-loader-native), for native apps on Android, Google TV, iOS, macOS and tvOS
 - NPM Packages
   - [Core](https://npmjs.com/package/p2p-media-loader-core)
   - [HLS.js integration](https://npmjs.com/package/p2p-media-loader-hlsjs)

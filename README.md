@@ -8,10 +8,12 @@
 
 This library makes it possible to build large-scale P2P mesh networks — often called peer-to-peer content delivery networks (P2P CDN), Hybrid CDN, Multi CDN, peer-to-peer television (P2PTV), or Enterprise Content Delivery Networks (eCDN) — enabling users who are watching the same live or on-demand (VOD) streams via HLS or MPEG-DASH to share traffic in real time.
 
+**Native apps:** [P2P Media Loader Native](https://github.com/Novage/p2p-media-loader-native) gives P2P to native apps on Android, Google TV, iOS, macOS and tvOS. Their viewers share with the viewers of your web page.
+
 ## Why Use Hybrid CDN + P2P Delivery?
 
 - **Works Everywhere:**
-  P2P Media Loader **supports all modern desktop and mobile browsers** — Chrome, Safari, Edge, Firefox, and Opera — across Windows, macOS, Android, iOS, iPadOS, and Linux. Check out our [guide](https://novage.com.ua/blog/setting-up-p2p-video-on-a-web-page-in-5-minutes-for-free) to set up P2P video in five minutes. You can also [embed](https://novage.com.ua/blog/integrate-p2p-video-streaming-into-mobile-application) it into **native iOS and Android** apps and use it with **native players**, or package it in **Samsung Tizen** TV [web apps](https://github.com/Novage/p2p-media-loader/blob/main/api_documentation.md#using-p2p-media-loader-in-samsung-tizen-tv-apps).
+  P2P Media Loader **supports all modern desktop and mobile browsers** — Chrome, Safari, Edge, Firefox, and Opera — across Windows, macOS, Android, iOS, iPadOS, and Linux. Check out our [guide](https://novage.com.ua/blog/setting-up-p2p-video-on-a-web-page-in-5-minutes-for-free) to set up P2P video in five minutes. You can also package the library in **Samsung Tizen** TV [web apps](https://github.com/Novage/p2p-media-loader/blob/main/api_documentation.md#using-p2p-media-loader-in-samsung-tizen-tv-apps).
 - **No Setup Cost and No Server Software Needed:**
   For smaller setups (1,000–2,000 simultaneous viewers), public trackers alone can handle peer connections. This means you **don’t need to install or maintain any additional server-side components** in many cases. **Free** alternatives are available for larger setups that can handle 100k simultaneous peers and above. Check our article on [100k P2P video peers on the Oracle Cloud Always Free Tier](https://novage.com.ua/blog/100k-p2p-video-peers-on-the-oracle-cloud-always-free-tier).
 - **Reduced Load on Origin:**
@@ -27,6 +29,7 @@ This library makes it possible to build large-scale P2P mesh networks — often 
 
 ## Related Software
 
+- [P2P Media Loader Native](https://github.com/Novage/p2p-media-loader-native): P2P for native apps on Android, Google TV, iOS, macOS and tvOS, with Media3 ExoPlayer, AVPlayer and other players that play an HLS URL. It runs the core of this library, so app viewers and web viewers share in one swarm.
 - [wt-tracker-rust](https://github.com/Novage/wt-tracker-rust) (recommended): a multi-core WebTorrent tracker in Rust, a port of wt-tracker that runs `wss://tracker.novage.com.ua`. A 2-core Oracle Cloud **Free** Tier Ampere A1 instance can serve more than 200k peers, about 120k on average within the free monthly traffic (one WebSocket connection per peer); [the article](https://novage.com.ua/blog/100k-p2p-video-peers-on-the-oracle-cloud-always-free-tier) tells how.
 - [wt-tracker](https://github.com/Novage/wt-tracker): a high-performance WebTorrent tracker for Node.js using [µWebSockets.js](https://github.com/uNetworking/uWebSockets.js).
 - [Aquatic](https://github.com/greatest-ape/aquatic): a high-performance WebTorrent and BitTorrent tracker written in Rust.
@@ -34,7 +37,7 @@ This library makes it possible to build large-scale P2P mesh networks — often 
 
 ## Documentation and Important Links
 
-- Guides [for HTML pages and web apps](https://novage.com.ua/blog/setting-up-p2p-video-on-a-web-page-in-5-minutes-for-free), [for native mobile apps](https://novage.com.ua/blog/integrate-p2p-video-streaming-into-mobile-application) and [for Samsung Tizen TV apps](https://github.com/Novage/p2p-media-loader/blob/main/api_documentation.md#using-p2p-media-loader-in-samsung-tizen-tv-apps)
+- Guides [for HTML pages and web apps](https://novage.com.ua/blog/setting-up-p2p-video-on-a-web-page-in-5-minutes-for-free), [for native apps](https://novage.com.ua/blog/p2p-media-loader-native) and [for Samsung Tizen TV apps](https://github.com/Novage/p2p-media-loader/blob/main/api_documentation.md#using-p2p-media-loader-in-samsung-tizen-tv-apps)
 - [API documentation](https://novage.github.io/p2p-media-loader/docs/v5.1/)
 - [v4 → v5 migration guide](https://github.com/Novage/p2p-media-loader/blob/main/MIGRATION.md)
 - [Changelog](https://github.com/Novage/p2p-media-loader/blob/main/CHANGELOG.md)
