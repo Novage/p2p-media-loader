@@ -23,6 +23,7 @@ Any compatible WebTorrent tracker works for `P2P Media Loader`:
 - [wt-tracker-rust](https://github.com/Novage/wt-tracker-rust) (recommended) - multi-core WebTorrent tracker by Novage written in Rust, a port of wt-tracker that runs `wss://tracker.novage.com.ua`. A 2-core Oracle Cloud **Free** Tier Ampere A1 instance can serve more than 200k peers, about 120k on average within the free monthly traffic (one WebSocket connection per peer).
 - [Aquatic](https://github.com/greatest-ape/aquatic) - A high-performance BitTorrent tracker written in Rust.
 - [wt-tracker](https://github.com/Novage/wt-tracker) - high-performance WebTorrent tracker by Novage that uses [uWebSockets.js](https://github.com/uNetworking/uWebSockets.js) for I/O.
+- [OpenWebtorrent Tracker](https://github.com/OpenWebTorrent/openwebtorrent-tracker) - multi-threaded WebTorrent tracker in C++ that runs `wss://tracker.openwebtorrent.com`.
 - [bittorrent-tracker](https://github.com/webtorrent/bittorrent-tracker) - tracker from WebTorrent project that uses Node.js I/O
 
 ## Don't use public trackers in production
